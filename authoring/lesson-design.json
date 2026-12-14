@@ -1,0 +1,710 @@
+{
+  "schema": "course-design/v2",
+  "delivery": {
+    "languages": [
+      "zh"
+    ],
+    "entry": "index.html",
+    "labTerminals": {
+      "note": "实验用与影片不同的一组端子，同规则不同行：A→E、B→F、C→D，默认仍全拐在第 6 列。",
+      "pins": {
+        "A": [
+          2,
+          1
+        ],
+        "B": [
+          2,
+          2
+        ],
+        "C": [
+          2,
+          6
+        ],
+        "D": [
+          9,
+          3
+        ],
+        "E": [
+          9,
+          5
+        ],
+        "F": [
+          9,
+          7
+        ]
+      }
+    }
+  },
+  "brief": {
+    "audience": "学过全局布线第 2 课（GCell 图、边容量、边溢出），会读格点坐标、看得懂简单图，第一次接触详细布线的大学生。",
+    "prior": [
+      "GCell 图：格子之间共享边界才连边，边上有容量，溢出 = max(0, usage − cap)",
+      "一条 net 在格图上是一条路径",
+      "能读 12×8 这种网格上的整数坐标"
+    ],
+    "engineering": {
+      "where": "全局布线交出「每条 net 走哪几个 GCell」之后、DRC 与签核之前的那一步：把 GCell 级的粗路径落实成某一层某一根轨道上的具体线段。",
+      "input": "每个 net 的两个端点（格点坐标）；每根轨道的容量（本课取 2）；层方向约定（M1 只走水平、M2 只走垂直）；不能穿过的 blockage。",
+      "constraint": "M1 只允许水平段、M2 只允许垂直段，换层要打 via；一根轨道被几条 net 走过 usage 就是几；usage 超过 cap 的部分计入溢出。",
+      "output": "每条 net 的格点路径、每根轨道的 usage，以及三个溢出统计：总溢出（所有轨道求和）、最大溢出（最差的那一根）、溢出轨道条数。",
+      "use": "总溢出是布线器优化的主代价；最大溢出指出热点，供 rip-up 优先处理；条数说明拥堵是「一处尖峰」还是「一片弥散」，决定后续改布局还是改路径。"
+    },
+    "goal": "学完能说清「一根轨道」在详细布线里是什么（格点之间的一段，且分 M1/M2），能把三条 net 的 usage 逐段累加并算出总、最大、条数三个溢出，并解释为什么拐点挤在同一列会让总溢出从 0 变成 3，以及会看 usage 的搜索怎样把拐点错开。",
+    "algorithm": "逐段累加 usage → 每根轨道 ov = max(0, u − cap) → 汇总 total / max / count；搜索侧把当前 usage 计入 A* 的代价，使后续 net 主动避开已挤的轨道。",
+    "assumptions": [
+      "只用两层：M1 水平、M2 垂直；真实工具是多层、层间方向交替，本课不展开",
+      "轨道容量恒为 2；真实容量按层、按线宽与间距逐根算",
+      "pin 落在整数格点上，不考虑 pin access 的多种接入点",
+      "本课不做 DRC spacing 检查，那属于下一课"
+    ],
+    "sources": [
+      {
+        "ref": "eda-learning/platform/assets/detailed-routing-core.js",
+        "facts": [
+          "CHIP 12×8，GRID 12×8，TRACK_CAPACITY = 2",
+          "hEdge 键 M1|x1,y|x2,y；vEdge 键 M2|x,y1|x,y2；trackFromStep 按两点是否同 x 分派",
+          "trackOverflow 返回 { total, max, count }，逐轨道 ov = max(0, u − cap)",
+          "astarCost 把 usage 计入代价"
+        ]
+      },
+      {
+        "ref": "eda-learning/platform/tools/algorithm-walkthrough/detailed-routing-algos.js",
+        "facts": [
+          "track-usage 条目五步：usage 热力、总溢出、最大溢出、溢出条数、达标",
+          "GOLDENS：spreadLhvTotalOv = 3、spreadLhvMaxOv = 1"
+        ]
+      },
+      {
+        "ref": "eda-learning/platform/assets/catalog.json",
+        "facts": [
+          "learn_routing 第 06 个 lab 为 track-usage / module02-05-track-usage / Track usage and capacity"
+        ]
+      }
+    ],
+    "durationPolicy": "derive-from-content"
+  },
+  "lecture": {
+    "caseFile": "authoring/lecture-case.json",
+    "operations": [
+      "把六个端子放到 12×8 网格：A(1,1)、B(1,2)、C(1,5) 在左，D(6,1)、E(6,6)、F(6,5) 在右",
+      "按「先横后竖」给每条 net 画 L 形路径，逐段写下它占用哪根轨道",
+      "对第 6 列竖轨逐段累加 usage",
+      "逐段算 ov = max(0, u − 2)，汇总 total / max / count",
+      "把其中一条 net 的拐点从第 6 列提前到第 5 列，重算三个统计"
+    ],
+    "decisions": [
+      "判定「三条 net 都往右走」不等于「三条 net 必须拐在同一列」——拐点列是自由变量",
+      "判定溢出归零靠错开拐点，不是减少 net 数或提高容量"
+    ],
+    "resultArtifact": "三条 net 的 L 形路径 × 逐段 usage × 三个溢出统计（total 3 / max 1 / count 3），以及错开拐点后的 total 0",
+    "outline": [
+      {
+        "id": "inherit",
+        "question": "全局布线已经决定 net 走哪几个 GCell，为什么还要再算一次轨道？",
+        "newLearning": "GCell 边上的容量是一次近似；到了详细布线，粒度是每一层每一根轨道"
+      },
+      {
+        "id": "track",
+        "question": "一条 net 在详细布线里的路径由什么组成？",
+        "newLearning": "M1 只走水平、M2 只走垂直；相邻格点之间一段是一根轨道，换层打 via"
+      },
+      {
+        "id": "usage",
+        "question": "三条 net 都拐在第 6 列，那一段被走过几次？",
+        "newLearning": "usage 按段累加；超过 cap 的部分排不下，这个数叫溢出"
+      },
+      {
+        "id": "overflow",
+        "question": "total 3、max 1、count 3 分别说明什么？",
+        "newLearning": "total 是主代价，max 指最差一根，count 指几处在堵"
+      },
+      {
+        "id": "scale",
+        "question": "cap 为什么要等于 2，它是规定的吗？",
+        "newLearning": "cap = ⌊(L+s)/(w+s)⌋，由边长/线宽/间距算出；真实 GCell 是 10–20 根，换层要重算"
+      },
+      {
+        "id": "shift",
+        "question": "同样三条 net，为什么换个拐点列就不堵了？",
+        "newLearning": "拐点列是自由变量；错开一条就足够，总长不变"
+      },
+      {
+        "id": "search",
+        "question": "上百万条 net 时，布线器怎么自己把溢出压到 0？",
+        "newLearning": "拆线重布 + 历史代价 (b+h)×p，一轮不够，3 → 1 → 0 是迭代出来的"
+      },
+      {
+        "id": "handoff",
+        "question": "拿到一组新端子，先看哪个数再动手？",
+        "newLearning": "先看 count 定位几处在堵，再看 max，最后用 total 判定"
+      }
+    ]
+  },
+  "lab": {
+    "caseFile": "authoring/lab-case.json",
+    "operations": [
+      "在 12×8 网格上看到 6 个端子，和已经连好的三条默认 L 形路径",
+      "拖动某条 net 的拐点列，实时看到该列竖轨的 usage 条变高或变低",
+      "读三个实时指标（total / max / count），判断当前方案堵在哪里",
+      "把三条 net 的拐点错开，直到 total 归零"
+    ],
+    "decisions": [
+      "先看哪个数：count 指出有几根轨道超标，max 指出最糟的一根，total 决定是否合格",
+      "错开哪一条：把拐点挪到 usage 低的列，而不是三条一起挪"
+    ],
+    "deliverable": "一组拐点列（c1, c2, c3），使三条 net 端点不变、路径只在 M1/M2 上、total 溢出为 0",
+    "grading": {
+      "accepts": "三条 net 的端点与给定端子一致，路径合法（水平段在 M1、垂直段在 M2、不穿 blockage），total 溢出 = 0",
+      "rejects": "只把某条 net 拉直却动了端点；total 仍大于 0"
+    },
+    "choiceReason": "视频演示的是「三条都挤在第 6 列」的坏方案，再解释原理；实验给同一组端子但拐点列可调，学生要自己找出至少一种错开组合，并读懂 count 与 total 为什么不同步下降。取舍与视频相同，判断不同。",
+    "contrast": {
+      "newUnknown": "每条 net 拐在第几列，是视频没有给定的自由变量",
+      "copyAttempt": "把三条 net 都放在第 6 列（视频里讲的那个坏方案）",
+      "copyFailsBecause": "第 6 列仍有三段 usage 3，total 仍是 3，照做一遍不会有任何变化",
+      "transferNeeded": "必须判断「哪一条该挪、挪到哪里」，并把 total 与 count 分开读"
+    }
+  },
+  "beats": [
+    {
+      "id": "b1-inherit",
+      "outlineId": "inherit",
+      "purpose": "context",
+      "question": "全局布线的边和详细布线的轨道，是同一种对象吗？",
+      "newLearning": "两者都是「容量单位」，但尺度差一层：边以 GCell 为单位，轨道以相邻格点之间的一段为单位。",
+      "whyNeeded": "不讲清尺度变化，学生会把上一课的边容量直接套到轨道上，误以为什么都没变。",
+      "narration": {
+        "zh": "先摆出上一课那张版图：线一条条画上去，格子之间那条边写着 3 条、cap 2、多 1 条。然后把其中一个格子放大：往下切一层，切到每一层、每一根轨道。为什么要往下切？因为边上的容量只是估计，真做出来线要落在具体轨道上，同一根排不下就是排不下。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "transform",
+          "target": "计量对象",
+          "start": 0.2,
+          "end": 0.7,
+          "from": {
+            "unit": "GCell edge",
+            "examples": 10
+          },
+          "to": {
+            "unit": "track span",
+            "examples": 84
+          },
+          "modelRef": "authoring/lecture-case.json",
+          "showsWhy": "同一块版图，计量单位从格子缩小到格点之间的一段，可计量对象数量增多"
+        },
+        {
+          "id": "a2",
+          "op": "fade",
+          "target": "右侧轨道示意",
+          "start": 0.55,
+          "end": 0.9
+        }
+      ],
+      "interaction": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "b2-track",
+      "outlineId": "track",
+      "purpose": "mechanism",
+      "question": "一条 net 的路径在详细布线里由哪些轨道拼成？",
+      "newLearning": "M1 只承载水平段、M2 只承载垂直段；路径拐弯处换层打 via。",
+      "whyNeeded": "不知道一段属于哪一层，就无法判断两条 net 是否共用同一根轨道。",
+      "narration": {
+        "zh": "网格先出现，然后两层分开：横的所有水平段属于 M1，竖的所有垂直段属于 M2，拐点处打一个 via。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "trace",
+          "target": "M1 水平轨道",
+          "start": 0.1,
+          "end": 0.45,
+          "from": {
+            "rows": 0
+          },
+          "to": {
+            "rows": 9
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "水平方向的可布资源逐行铺开"
+        },
+        {
+          "id": "a2",
+          "op": "trace",
+          "target": "M2 垂直轨道",
+          "start": 0.35,
+          "end": 0.65,
+          "from": {
+            "columns": 0
+          },
+          "to": {
+            "columns": 13
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "垂直方向的资源逐列铺开，与水平层分离"
+        },
+        {
+          "id": "a3",
+          "op": "move",
+          "target": "样本路径 A→F",
+          "start": 0.6,
+          "end": 0.95,
+          "from": {
+            "segments": []
+          },
+          "to": {
+            "segments": [
+              "M1 y=1 x1..6",
+              "M2 x=6 y1..5"
+            ],
+            "vias": 1
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "一条路径就是一段 M1 加一段 M2，拐点必须换层"
+        }
+      ],
+      "interaction": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "b3-usage",
+      "outlineId": "usage",
+      "purpose": "mechanism",
+      "question": "三条 net 都拐在第 6 列时，那几段竖轨被用了几次？",
+      "newLearning": "usage 按段累加：共享同一段的 net 越多，该段 usage 越高。",
+      "whyNeeded": "这是本课唯一的计算动作；不算这一段，后面的溢出与统计都无从谈起。",
+      "narration": {
+        "zh": "三条 net 依次落线，全部压到第 6 列；右边一排横条跟着长，笔走过哪一段，哪一段才长。最上面那一段只长到 1，中间三段长到 3。可一根轨道最多排两根，多出来那条没地方放——排不下的部分记成一个数，叫溢出。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "trace",
+          "target": "net1 路径",
+          "start": 0.1,
+          "end": 0.4,
+          "from": {
+            "routed": 0
+          },
+          "to": {
+            "routed": 1,
+            "column6": [
+              1,
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "第一条 net 只占自己那几段"
+        },
+        {
+          "id": "a2",
+          "op": "accumulate",
+          "target": "第 6 列 usage",
+          "start": 0.4,
+          "end": 0.75,
+          "from": {
+            "column6": [
+              1,
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          "to": {
+            "column6": [
+              2,
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "第二条与第一条在中间段重叠，usage 由 1 变 2"
+        },
+        {
+          "id": "a3",
+          "op": "accumulate",
+          "target": "第 6 列 usage",
+          "start": 0.75,
+          "end": 0.98,
+          "from": {
+            "column6": [
+              2,
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          "to": {
+            "column6": [
+              3,
+              3,
+              3,
+              2,
+              1
+            ]
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "第三条也拐在第 6 列，中间三段叠到 3"
+        }
+      ],
+      "interaction": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "b4-overflow",
+      "outlineId": "overflow",
+      "purpose": "evidence",
+      "question": "总溢出 3、最大溢出 1、超标 3 条，这三个数分别说明什么？",
+      "newLearning": "total 是全部超出部分之和，max 是最差的一根，count 是有几根超标。",
+      "whyNeeded": "只报一个总数，学生无法区分「一处尖峰」和「一片弥散」。",
+      "narration": {
+        "zh": "先算：每段拿 usage 减容量，3 减 2 得 1，三段都一样。再答为什么容量是 2：这 3 个单位宽，两头各留 0.5 的间距，正好并排两根。最后是三个统计量，总数 3、最大 1、条数 3。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "derive",
+          "target": "单段溢出",
+          "start": 0.15,
+          "end": 0.5,
+          "from": {
+            "usage": 3,
+            "cap": 2
+          },
+          "to": {
+            "ov": 1
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "溢出只算超出容量的部分，用满不算溢出"
+        },
+        {
+          "id": "a2",
+          "op": "accumulate",
+          "target": "三个统计量",
+          "start": 0.5,
+          "end": 0.85,
+          "from": {
+            "total": 0,
+            "max": 0,
+            "count": 0
+          },
+          "to": {
+            "total": 3,
+            "max": 1,
+            "count": 3
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "求和、取最大、数条数是三种不同的汇总"
+        },
+        {
+          "id": "a3",
+          "op": "compare",
+          "target": "同样 total 的两种分布",
+          "start": 0.85,
+          "end": 0.99,
+          "from": {
+            "total": 3,
+            "max": 1,
+            "count": 3
+          },
+          "to": {
+            "total": 3,
+            "max": 3,
+            "count": 1
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "总数相同的两种拥堵，处理难度完全不同"
+        }
+      ],
+      "interaction": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "b5-shift",
+      "outlineId": "shift",
+      "purpose": "mechanism",
+      "question": "端点不动，为什么只挪一列就能让溢出归零？",
+      "newLearning": "拐点列是自由变量；把它挪开一列，共享的段被摊到另一根轨道上。",
+      "whyNeeded": "学生容易以为消溢出必须少走线或加容量，这里要看到第三条路。",
+      "narration": {
+        "zh": "把 C→D 这条的拐点从第 6 列滑到第 5 列：第 6 列上就只剩两条，右边两排横条一对比，3 变成 2，两个读数一起数到 0。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "move",
+          "target": "net2 拐点",
+          "start": 0.1,
+          "end": 0.45,
+          "from": {
+            "bend": 6
+          },
+          "to": {
+            "bend": 5
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "拐点列可以变，端点不变；代价是多一段横线"
+        },
+        {
+          "id": "a2",
+          "op": "accumulate",
+          "target": "第 6 列 usage",
+          "start": 0.45,
+          "end": 0.75,
+          "from": {
+            "column6": [
+              3,
+              3,
+              3,
+              2,
+              1
+            ]
+          },
+          "to": {
+            "column6": [
+              2,
+              2,
+              2,
+              1,
+              1
+            ]
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "叠在中间三段的 net 少了一条"
+        },
+        {
+          "id": "a3",
+          "op": "derive",
+          "target": "三个统计量",
+          "start": 0.75,
+          "end": 0.98,
+          "from": {
+            "total": 3,
+            "max": 1,
+            "count": 3
+          },
+          "to": {
+            "total": 0,
+            "max": 0,
+            "count": 0
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "usage 全部不超 2，溢出归零"
+        }
+      ],
+      "interaction": {
+        "type": "try",
+        "decision": "自己把 C→D 的竖线拖到别的列，让总溢出变成 0",
+        "continueWithoutInput": "不拖也能看完，但拖过之后 3→0 的变化是自己做出来的"
+      }
+    },
+    {
+      "id": "b6-handoff",
+      "outlineId": "handoff",
+      "purpose": "prediction",
+      "question": "同一组端子上，拐点列该怎么分配？",
+      "newLearning": "三条 net 的拐点列可以各自选择，只要不叠在同一列上。",
+      "whyNeeded": "把决定权交给学生，实验才有可做的判断。",
+      "narration": {
+        "zh": "换一组端子、同样的规则：三条 net 的端点固定，拐点列留成问号，下面在图上直接拖，不再给滑块。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "transform",
+          "target": "拐点列",
+          "start": 0.2,
+          "end": 0.6,
+          "from": {
+            "bend": {
+              "n1": 6,
+              "n2": 6,
+              "n3": 6
+            }
+          },
+          "to": {
+            "bend": "free 2..7"
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "约束从「都拐在第 6 列」放松为「每条自选」"
+        },
+        {
+          "id": "a2",
+          "op": "fade",
+          "target": "三条默认路径",
+          "start": 0.6,
+          "end": 0.95
+        }
+      ],
+      "interaction": {
+        "type": "try",
+        "decision": "三条 net 各自拐在第几列，使总溢出为 0",
+        "continueWithoutInput": "不拖也能往下读自测，但实验里的判断空着"
+      }
+    },
+    {
+      "id": "b5-scale",
+      "outlineId": "scale",
+      "purpose": "evidence",
+      "question": "容量 2 是规定的，还是算出来的？",
+      "newLearning": "cap = ⌊(L+s)/(w+s)⌋；30 µm 边长、20 nm 线宽与间距得 750；GCell 实际切 10–20 根；M4 pitch 翻倍只剩 375。",
+      "whyNeeded": "第三轮只说了「3 个单位放 2 根」，没给式子和量级，学生会以为 cap 是题设。",
+      "narration": {
+        "zh": "一条边画成 42 道刻度（每 10 根一道），公式、代入、750 依次出现，然后是三行对照：GCell 常见 10/20 根、本课 3 根、M4 375 根。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "derive",
+          "target": "容量公式",
+          "start": 0.15,
+          "end": 0.5,
+          "from": {
+            "cap": "given"
+          },
+          "to": {
+            "cap": "⌊(L+s)/(w+s)⌋"
+          },
+          "modelRef": "authoring/model-check.py",
+          "showsWhy": "容量由几何决定，不是题设"
+        },
+        {
+          "id": "a2",
+          "op": "compare",
+          "target": "三行对照",
+          "start": 0.55,
+          "end": 0.95,
+          "from": {
+            "rows": 0
+          },
+          "to": {
+            "rows": 3
+          },
+          "modelRef": "authoring/model-check.py",
+          "showsWhy": "同一式子在不同边长、不同层上给出不同 cap"
+        }
+      ],
+      "interaction": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "b7-search",
+      "outlineId": "search",
+      "purpose": "prediction",
+      "question": "四条 net 时，挪开一条为什么还不够？",
+      "newLearning": "拆线重布 + 协商式拥塞：代价 (b + h) × p，历史代价每轮累加；四条 net 的算例 3 → 1 → 0。",
+      "whyNeeded": "第 6 幕是人工挪一条，跳到「布线器自动」中间缺一环。",
+      "narration": {
+        "zh": "四条 net 的网格，第 6 列标红；拆掉一条，虚线残影留在原处，再在第 2 列重画，右侧曲线 3 → 1；第二轮 → 0。代价面板里 p 跟着最坏 usage 走，h 每轮涨。"
+      },
+      "actions": [
+        {
+          "id": "a1",
+          "op": "move",
+          "target": "L1→R3 拐点",
+          "start": 0.2,
+          "end": 0.6,
+          "from": {
+            "bend": 6,
+            "total": 3
+          },
+          "to": {
+            "bend": 2,
+            "total": 1
+          },
+          "modelRef": "js/dr-model.mjs",
+          "showsWhy": "拆一条重布只降一部分，说明要迭代"
+        },
+        {
+          "id": "a2",
+          "op": "accumulate",
+          "target": "历史代价 h",
+          "start": 0.5,
+          "end": 0.8,
+          "from": {
+            "h": 0.4
+          },
+          "to": {
+            "h": 1.8
+          },
+          "modelRef": "authoring/model-check.py",
+          "showsWhy": "老堵的边越来越贵，后面的重布自然绕开"
+        },
+        {
+          "id": "a3",
+          "op": "derive",
+          "target": "迭代曲线",
+          "start": 0.75,
+          "end": 0.98,
+          "from": {
+            "total": 3
+          },
+          "to": {
+            "total": 0,
+            "iterations": 2
+          },
+          "modelRef": "authoring/model-check.py",
+          "showsWhy": "溢出是逐轮掉下去的，不是一次清零"
+        }
+      ],
+      "interaction": {
+        "type": "none"
+      }
+    }
+  ],
+  "evidence": {
+    "modelChecks": [
+      "authoring/model-check.py",
+      "authoring/model-check.json",
+      "js/dr-model.mjs"
+    ],
+    "browser": [
+      "evidence/01-inherit-early.png",
+      "evidence/02-inherit-lens.png",
+      "evidence/03-track-unit.png",
+      "evidence/04-track-via.png",
+      "evidence/05-usage-bars.png",
+      "evidence/06-usage-count.png",
+      "evidence/07-usage-over.png",
+      "evidence/08-overflow-section.png",
+      "evidence/09-overflow-compare.png",
+      "evidence/10-scale-formula.png",
+      "evidence/11-scale-real.png",
+      "evidence/12-scale-rows.png",
+      "evidence/13-shift.png",
+      "evidence/14-shift-zero.png",
+      "evidence/15-search-rip.png",
+      "evidence/16-search-cost.png",
+      "evidence/17-search-run.png",
+      "evidence/18-handoff.png",
+      "evidence/19-checkpoint.png",
+      "evidence/20-trial-drag.png",
+      "evidence/21-lab-initial.png",
+      "evidence/22-lab-pass.png",
+      "evidence/23-quiz.png"
+    ],
+    "qualityReview": "authoring/quality-review.md",
+    "unverified": {
+      "listening": "no speaker on this machine; only ASR read-back and caption spans",
+      "english": "single language this round; no English narration or UI",
+      "crossSection": "the 0.5 spacing is a schematic, not a real DRC stack",
+      "narrowScreen": "390 px lab legibility not captured",
+      "learningEffect": "no student run; the in-film drag is untested on a real learner"
+    }
+  }
+}

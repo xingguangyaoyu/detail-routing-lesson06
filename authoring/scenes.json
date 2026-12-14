@@ -1,0 +1,652 @@
+{
+  "schema": "utterances-v1",
+  "id": "detail-routing-lesson06",
+  "readingRules": "reading-rules-2026-12-12.1",
+  "voices": {
+    "zh": "zh-CN-XiaoyiNeural"
+  },
+  "rate": "+0%",
+  "title": {
+    "zh": "Detailed Routing 第 6 课 · 轨道用量与容量"
+  },
+  "chapters": [
+    {
+      "id": 1,
+      "title": {
+        "zh": "从格子到轨道"
+      }
+    },
+    {
+      "id": 2,
+      "title": {
+        "zh": "一根轨道是什么"
+      }
+    },
+    {
+      "id": 3,
+      "title": {
+        "zh": "usage 逐段累加"
+      }
+    },
+    {
+      "id": 4,
+      "title": {
+        "zh": "三个溢出统计"
+      }
+    },
+    {
+      "id": 5,
+      "title": {
+        "zh": "容量是算出来的"
+      }
+    },
+    {
+      "id": 6,
+      "title": {
+        "zh": "把拐点错开"
+      }
+    },
+    {
+      "id": 7,
+      "title": {
+        "zh": "拆线重布"
+      }
+    },
+    {
+      "id": 8,
+      "title": {
+        "zh": "换一组端子"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "key": "inherit",
+      "chapter": 1,
+      "title": {
+        "zh": "尺度从格子换成轨道"
+      },
+      "view": "inherit",
+      "utterances": {
+        "zh": [
+          {
+            "id": "inh-1",
+            "displayText": "上一课算的是 GCell 之间的边：一条边能过多几条线，超了怎么记。那个粒度，是以格子为单位的。",
+            "speechText": "上一课算的是 GCell 之间的边：一条边能过多几条线，超了怎么记。那个粒度，是以格子为单位的。"
+          },
+          {
+            "id": "inh-2",
+            "displayText": "到了详细布线，格子还要再往下切一层，切到每一层、每一根轨道。一条线到底压在哪一根轨道上，这里才定下来。",
+            "speechText": "到了详细布线，格子还要再往下切一层，切到每一层、每一根轨道。一条线到底压在哪一根轨道上，这里才定下来。"
+          },
+          {
+            "id": "inh-3",
+            "displayText": "为什么要往下切这一层？因为格子边上的容量只是个估计。真做出来的时候，线得落在具体的轨道上，同一根轨道排不下，就是排不下。",
+            "speechText": "为什么要往下切这一层？因为格子边上的容量只是个估计。真做出来的时候，线得落在具体的轨道上，同一根轨道排不下，就是排不下。"
+          },
+          {
+            "id": "inh-4",
+            "displayText": "所以问题没变，是尺子变小了。",
+            "speechText": "所以问题没变，是尺子变小了。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "coarse",
+            "utterance": "inh-1",
+            "phrase": "GCell 之间的边"
+          },
+          {
+            "action": "layers",
+            "utterance": "inh-2",
+            "phrase": "每一层"
+          },
+          {
+            "action": "tracks",
+            "utterance": "inh-2",
+            "phrase": "每一根轨道"
+          },
+          {
+            "action": "zoom",
+            "utterance": "inh-2",
+            "phrase": "格子还要再往下切一层"
+          },
+          {
+            "action": "land",
+            "utterance": "inh-3",
+            "phrase": "落在具体的轨道上"
+          },
+          {
+            "action": "ruler",
+            "utterance": "inh-4",
+            "phrase": "尺子变小了"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      }
+    },
+    {
+      "key": "track",
+      "chapter": 2,
+      "title": {
+        "zh": "一根轨道是一个格点段"
+      },
+      "view": "track",
+      "utterances": {
+        "zh": [
+          {
+            "id": "trk-1",
+            "displayText": "先看这张 12 乘 8 的网格。格点是线的落脚点，端点只能落在格点上。",
+            "speechText": "先看这张 12 乘 8 的网格。格点是线的落脚点，端点只能落在格点上。"
+          },
+          {
+            "id": "trk-2",
+            "displayText": "这里只有两层：M1 只能走水平，M2 只能走垂直。",
+            "speechText": "这里只有两层：M1 只能走水平，M2 只能走垂直。"
+          },
+          {
+            "id": "trk-3",
+            "displayText": "两个相邻格点之间这一段，就是一根轨道。横的这一段算 M1，竖的这一段算 M2。",
+            "speechText": "两个相邻格点之间这一段，就是一根轨道。横的这一段算 M1，竖的这一段算 M2。"
+          },
+          {
+            "id": "trk-4",
+            "displayText": "横竖都得走，就得在拐弯的地方换一次层，打一个 via。",
+            "speechText": "横竖都得走，就得在拐弯的地方换一次层，打一个 via。"
+          },
+          {
+            "id": "trk-5",
+            "displayText": "所以一条路径，就是一段 M1 加一段 M2。",
+            "speechText": "所以一条路径，就是一段 M1 加一段 M2。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "grid",
+            "utterance": "trk-1",
+            "phrase": "格点是线的落脚点"
+          },
+          {
+            "action": "layers",
+            "utterance": "trk-2",
+            "phrase": "M2 只能走垂直"
+          },
+          {
+            "action": "unit",
+            "utterance": "trk-3",
+            "phrase": "就是一根轨道"
+          },
+          {
+            "action": "via",
+            "utterance": "trk-4",
+            "phrase": "打一个 via"
+          },
+          {
+            "action": "whole",
+            "utterance": "trk-5",
+            "phrase": "一段 M1 加一段 M2"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      }
+    },
+    {
+      "key": "usage",
+      "chapter": 3,
+      "title": {
+        "zh": "三条 net 叠在同一列"
+      },
+      "view": "usage",
+      "utterances": {
+        "zh": [
+          {
+            "id": "usg-1",
+            "displayText": "六个端子，左边三个，右边三个。配对是交叉的：A 接 F，C 接 D，B 接 E。",
+            "speechText": "六个端子，左边三个，右边三个。配对是交叉的：A 接 F，C 接 D，B 接 E。"
+          },
+          {
+            "id": "usg-2",
+            "displayText": "每条都先横后竖：在自己那一行往右，走到第 6 列，再竖着上去，或者竖着下来。A 和 B 往上，C 往下。",
+            "speechText": "每条都先横后竖：在自己那一行往右，走到第 6 列，再竖着上去，或者竖着下来。A 和 B 往上，C 往下。"
+          },
+          {
+            "id": "usg-3",
+            "displayText": "问题来了：第 6 列那五段竖轨，各被几条 net 走过？",
+            "speechText": "问题来了：第 6 列那五段竖轨，各被几条 net 走过？"
+          },
+          {
+            "id": "usg-4",
+            "displayText": "从下往上数。最下面那一段，A 和 C 各走一次，usage 是 2；中间三段，三条都走，是 3；最上面那一段只剩 B，是 1。",
+            "speechText": "从下往上数。最下面那一段，A 和 C 各走一次，usage 是 2；中间三段，三条都走，是 3；最上面那一段只剩 B，是 1。"
+          },
+          {
+            "id": "usg-5",
+            "displayText": "可一根轨道最多排两根。中间那三段是 3，多出来的那一条，没地方放。",
+            "speechText": "可一根轨道最多排两根。中间那三段是 3，多出来的那一条，没地方放。"
+          },
+          {
+            "id": "usg-6",
+            "displayText": "排不下的部分，布线器记成一个数，叫溢出。它得把这个数一路压到零，这块版图才算能造出来。",
+            "speechText": "排不下的部分，布线器记成一个数，叫溢出。它得把这个数一路压到零，这块版图才算能造出来。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "pins",
+            "utterance": "usg-1",
+            "phrase": "六个端子"
+          },
+          {
+            "action": "routes",
+            "utterance": "usg-2",
+            "phrase": "先横后竖"
+          },
+          {
+            "action": "ask",
+            "utterance": "usg-3",
+            "phrase": "被几条 net 走过"
+          },
+          {
+            "action": "count",
+            "utterance": "usg-4",
+            "phrase": "从下往上数"
+          },
+          {
+            "action": "over",
+            "utterance": "usg-5",
+            "phrase": "没地方放"
+          },
+          {
+            "action": "name",
+            "utterance": "usg-6",
+            "phrase": "叫溢出"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      },
+      "question": {
+        "answer": 1,
+        "zh": {
+          "prompt": "第 6 列最下面那一段（y 1–2），usage 是几？",
+          "choices": [
+            "1",
+            "2",
+            "3"
+          ],
+          "replies": [
+            "不对。这一段是 A 和 C 一起压过去的：C 从第 5 行往下走，A 从第 1 行往上走，两条都经过它。",
+            "对。A 和 C 各走一次，所以是 2。往上才是三条重叠的那三段。",
+            "不对。3 是中间那三段；最下面这一段只有 A 和 C 两条。"
+          ]
+        }
+      }
+    },
+    {
+      "key": "overflow",
+      "chapter": 4,
+      "title": {
+        "zh": "三个统计量不是一回事"
+      },
+      "view": "overflow",
+      "utterances": {
+        "zh": [
+          {
+            "id": "ovf-1",
+            "displayText": "回到第 6 列：每段拿 usage 减容量，3 减 2 得 1，三段都一样。",
+            "speechText": "回到第 6 列：每段拿 usage 减容量，3 减 2 得 1，三段都一样。"
+          },
+          {
+            "id": "ovf-1b",
+            "displayText": "为什么是 2？这 3 个单位宽，两头各留半个做间距，剩下的正好排两根。",
+            "speechText": "为什么是 2？这 3 个单位宽，两头各留半个做间距，剩下的正好排两根。"
+          },
+          {
+            "id": "ovf-2",
+            "displayText": "加起来，总溢出是 3。另外两个数一起看：最大溢出 1，超标轨道 3 段。",
+            "speechText": "加起来，总溢出是 3。另外两个数一起看：最大溢出 1，超标轨道 3 段。"
+          },
+          {
+            "id": "ovf-3",
+            "displayText": "这三个不是重复。总数说整体有多堵，最大的那个说最糟的一根在哪，条数说有几处出了问题。",
+            "speechText": "这三个不是重复。总数说整体有多堵，最大的那个说最糟的一根在哪，条数说有几处出了问题。"
+          },
+          {
+            "id": "ovf-4",
+            "displayText": "要是一根轨道上就溢了 3，总数也是 3，可它扎在一个点上，处理办法完全不一样。",
+            "speechText": "要是一根轨道上就溢了 3，总数也是 3，可它扎在一个点上，处理办法完全不一样。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "cap",
+            "utterance": "ovf-1",
+            "phrase": "拿 usage 减容量"
+          },
+          {
+            "action": "why",
+            "utterance": "ovf-1b",
+            "phrase": "为什么是 2"
+          },
+          {
+            "action": "three",
+            "utterance": "ovf-2",
+            "phrase": "总溢出是 3"
+          },
+          {
+            "action": "meaning",
+            "utterance": "ovf-3",
+            "phrase": "不是重复"
+          },
+          {
+            "action": "peak",
+            "utterance": "ovf-4",
+            "phrase": "扎在一个点上"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      }
+    },
+    {
+      "key": "scale",
+      "chapter": 5,
+      "title": {
+        "zh": "容量是算出来的"
+      },
+      "view": "scale",
+      "utterances": {
+        "zh": [
+          {
+            "id": "scl-1",
+            "speechText": "cap 不是规定好的数，是算出来的。",
+            "displayText": "cap 不是规定好的数，是算出来的。"
+          },
+          {
+            "id": "scl-2",
+            "speechText": "一条边能并排放下几根线，只看三个量：边长、线宽、最小间距。",
+            "displayText": "一条边能并排放下几根线，只看三个量：边长、线宽、最小间距。"
+          },
+          {
+            "id": "scl-3",
+            "speechText": "容量等于边长加间距，除以线宽加间距，再向下取整。分子加那个间距，是让两头各留半个。",
+            "displayText": "容量等于边长加间距，除以线宽加间距，再向下取整。分子加那个间距，是让两头各留半个。"
+          },
+          {
+            "id": "scl-4",
+            "speechText": "代进去：边长 30 微米，线宽 20 纳米，间距 20 纳米，七百多根。",
+            "displayText": "代进去：边长 30 微米，线宽 20 纳米，间距 20 纳米，七百多根。"
+          },
+          {
+            "id": "scl-5",
+            "speechText": "实际不会切这么大。GCell 一般正好切在十根、二十根轨道上，好记也好算。",
+            "displayText": "实际不会切这么大。GCell 一般正好切在十根、二十根轨道上，好记也好算。"
+          },
+          {
+            "id": "scl-6",
+            "speechText": "课上取 3 个单位、容量 2，是同一道题的最小版本。",
+            "displayText": "课上取 3 个单位、容量 2，是同一道题的最小版本。"
+          },
+          {
+            "id": "scl-7",
+            "speechText": "层和层还不一样。上层线宽大、间距也大，容量小一半，但电阻小、跑得快。",
+            "displayText": "层和层还不一样。上层线宽大、间距也大，容量小一半，但电阻小、跑得快。"
+          },
+          {
+            "id": "scl-8",
+            "speechText": "所以每层的容量要分开算，usage 也要分层看。",
+            "displayText": "所以每层的容量要分开算，usage 也要分层看。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "formula",
+            "utterance": "scl-2",
+            "phrase": "只看三个量"
+          },
+          {
+            "action": "plug",
+            "utterance": "scl-3",
+            "phrase": "再向下取整"
+          },
+          {
+            "action": "real",
+            "utterance": "scl-4",
+            "phrase": "七百多根"
+          },
+          {
+            "action": "grid",
+            "utterance": "scl-5",
+            "phrase": "十根、二十根"
+          },
+          {
+            "action": "same",
+            "utterance": "scl-6",
+            "phrase": "最小版本"
+          },
+          {
+            "action": "layer",
+            "utterance": "scl-7",
+            "phrase": "容量小一半"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      }
+    },
+    {
+      "key": "shift",
+      "chapter": 6,
+      "title": {
+        "zh": "错开一列，溢出归零"
+      },
+      "view": "shift",
+      "utterances": {
+        "zh": [
+          {
+            "id": "sft-1",
+            "displayText": "同样三条 net，端点一个都没动。只把 C 到 D 这一条，从第 6 列挪到第 5 列。",
+            "speechText": "同样三条 net，端点一个都没动。只把 C 到 D 这一条，从第 6 列挪到第 5 列。"
+          },
+          {
+            "id": "sft-2",
+            "displayText": "它只是把一小段横线，从第 5 行挪到第 1 行，总长度没变。可第 6 列上，就少了一条。",
+            "speechText": "它只是把一小段横线，从第 5 行挪到第 1 行，总长度没变。可第 6 列上，就少了一条。"
+          },
+          {
+            "id": "sft-3",
+            "displayText": "再看 usage：第 6 列最多是 2，正好用满，不溢出。总溢出归零。",
+            "speechText": "再看 usage：第 6 列最多是 2，正好用满，不溢出。总溢出归零。"
+          },
+          {
+            "id": "sft-4",
+            "displayText": "这就是会看 usage 的搜索在做的事：不是少走线，是把线错开。",
+            "speechText": "这就是会看 usage 的搜索在做的事：不是少走线，是把线错开。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "move",
+            "utterance": "sft-1",
+            "phrase": "从第 6 列挪到第 5 列"
+          },
+          {
+            "action": "extra",
+            "utterance": "sft-2",
+            "phrase": "总长度没变"
+          },
+          {
+            "action": "zero",
+            "utterance": "sft-3",
+            "phrase": "总溢出归零"
+          },
+          {
+            "action": "lesson",
+            "utterance": "sft-4",
+            "phrase": "把线错开"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": true
+      }
+    },
+    {
+      "key": "search",
+      "chapter": 7,
+      "title": {
+        "zh": "布线器怎么自动压到 0"
+      },
+      "view": "search",
+      "utterances": {
+        "zh": [
+          {
+            "id": "sea-1",
+            "speechText": "刚才那一步是人挪的。真实布线器面对上百万条 net，怎么把这个数压到 0？",
+            "displayText": "刚才那一步是人挪的。真实布线器面对上百万条 net，怎么把这个数压到 0？"
+          },
+          {
+            "id": "sea-2",
+            "speechText": "它不追求一次布对。先布一版，让溢出出现。",
+            "displayText": "它不追求一次布对。先布一版，让溢出出现。"
+          },
+          {
+            "id": "sea-3",
+            "speechText": "然后把堵得最狠的那几条拆掉，重新走。这一步叫拆线重布。",
+            "displayText": "然后把堵得最狠的那几条拆掉，重新走。这一步叫拆线重布。"
+          },
+          {
+            "id": "sea-4",
+            "speechText": "重走的时候，每条边不只看容量，还要看代价。",
+            "displayText": "重走的时候，每条边不只看容量，还要看代价。"
+          },
+          {
+            "id": "sea-5",
+            "speechText": "代价等于基础代价加历史代价，再乘当前的拥挤度。历史代价每一轮累加，老是堵的边越来越贵。",
+            "displayText": "代价等于基础代价加历史代价，再乘当前的拥挤度。历史代价每一轮累加，老是堵的边越来越贵。"
+          },
+          {
+            "id": "sea-6",
+            "speechText": "于是不用人一条条挪，线会自己散开。",
+            "displayText": "于是不用人一条条挪，线会自己散开。"
+          },
+          {
+            "id": "sea-7",
+            "speechText": "而且一次挪不完。四条线时，第一轮总溢出从 3 降到 1，第二轮才归零。",
+            "displayText": "而且一次挪不完。四条线时，第一轮总溢出从 3 降到 1，第二轮才归零。"
+          },
+          {
+            "id": "sea-8",
+            "speechText": "这也是为什么总溢出要当主代价：它给每一轮一个能下降的方向。",
+            "displayText": "这也是为什么总溢出要当主代价：它给每一轮一个能下降的方向。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "iter1",
+            "utterance": "sea-2",
+            "phrase": "先布一版"
+          },
+          {
+            "action": "rip",
+            "utterance": "sea-3",
+            "phrase": "拆线重布"
+          },
+          {
+            "action": "cost",
+            "utterance": "sea-4",
+            "phrase": "还要看代价"
+          },
+          {
+            "action": "hist",
+            "utterance": "sea-5",
+            "phrase": "越来越贵"
+          },
+          {
+            "action": "run",
+            "utterance": "sea-7",
+            "phrase": "四条线时"
+          },
+          {
+            "action": "curve",
+            "utterance": "sea-7",
+            "phrase": "第二轮才归零"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      }
+    },
+    {
+      "key": "handoff",
+      "chapter": 8,
+      "title": {
+        "zh": "拐点列由你定"
+      },
+      "view": "handoff",
+      "utterances": {
+        "zh": [
+          {
+            "id": "hnd-1",
+            "displayText": "换一组端子，还是 12 乘 8。三条 net 的端点摆好了，拐在第几列，没人规定。",
+            "speechText": "换一组端子，还是 12 乘 8。三条 net 的端点摆好了，拐在第几列，没人规定。"
+          },
+          {
+            "id": "hnd-2",
+            "displayText": "下面的实验没有滑块：直接拖这三条竖线，拖到第几列，拐点就在第几列。目标只有一个：总溢出归零。",
+            "speechText": "下面的实验没有滑块：直接拖这三条竖线，拖到第几列，拐点就在第几列。目标只有一个：总溢出归零。"
+          },
+          {
+            "id": "hnd-3",
+            "displayText": "先看看现在堵在哪几段，再想该动哪一条。",
+            "speechText": "先看看现在堵在哪几段，再想该动哪一条。"
+          }
+        ]
+      },
+      "cues": {
+        "zh": [
+          {
+            "action": "newgrid",
+            "utterance": "hnd-1",
+            "phrase": "没人规定"
+          },
+          {
+            "action": "drag",
+            "utterance": "hnd-2",
+            "phrase": "直接拖这三条竖线"
+          },
+          {
+            "action": "look",
+            "utterance": "hnd-3",
+            "phrase": "该动哪一条"
+          }
+        ]
+      },
+      "params": {
+        "allowTrial": false
+      }
+    }
+  ]
+}

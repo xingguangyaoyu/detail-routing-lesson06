@@ -1,0 +1,15 @@
+{
+  "voices": {
+    "zh": "zh-CN-XiaoyiNeural"
+  },
+  "rate": "+0%",
+  "readingDictVersion": "reading-rules-2026-12-12.1",
+  "captionMode": "utterance-sentence-real",
+  "scenes": "c81e593380cd19f671a088fb511768942c4d34794ea13fbe6fadccaf0604d1af",
+  "script": "a74b1b2715c927ead9da36a19335e532880195c9074c854e01637dcccc38e751",
+  "media": {
+    "zh": "fb437b1a777fb2cfa39637def7dda94d25f7163ccedb6d880631649d606810f2"
+  },
+  "lead": 0.22,
+  "tail": 0.45
+}

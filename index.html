@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Detailed Routing 第 6 课 · 轨道用量与容量</title>
+<link rel="stylesheet" href="css/lesson.css?v=8">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <p class="brand"><span class="glyph">◫</span> Detailed Routing · 第 6 课</p>
+    <nav class="section-nav" aria-label="本页小节">
+      <a href="#watch">01 讲解</a>
+      <a href="#lab">02 实验</a>
+      <a href="#quiz-section">03 自测</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-main">
+      <p class="eyebrow" id="page-eyebrow">DETAILED ROUTING · MODULE 02-05 · 轨道用量</p>
+      <h1 id="page-h1">轨道用量与容量</h1>
+      <p class="lead" id="page-subtitle"></p>
+      <p class="byline" id="page-footer"></p>
+    </div>
+    <aside class="factbox" aria-label="本课范围">
+      <dl>
+        <dt>对象</dt><dd>每层、每根轨道（相邻格点之间的一段）</dd>
+        <dt>规则</dt><dd>M1 只走水平，M2 只走垂直，拐弯打 via</dd>
+        <dt>要算</dt><dd>一段上压了几条 net</dd>
+      </dl>
+    </aside>
+  </section>
+
+  <section id="watch" class="band band-dark">
+    <div class="wrap">
+      <div id="lesson-player" class="player">
+        <div class="stage-wrap">
+          <button id="stage-action" hidden></button>
+          <svg id="stage" viewBox="0 0 960 540" role="group" aria-label="轨道用量讲解"></svg>
+          <p id="caption" class="caption"></p>
+          <div id="question" class="question" hidden>
+            <p class="ckpt" id="ckpt-label"></p>
+            <h3 id="question-title"></h3>
+            <div id="choices"></div>
+            <p id="countdown" role="timer"></p>
+            <p id="answer" role="status"></p>
+            <div class="acts"><button id="continue">继续</button> <button id="hold">留在这里</button></div>
+          </div>
+          <div id="trial-banner" hidden>
+            <span id="trial-description"></span>
+            <button id="return">回到讲解</button>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="play" aria-label="播放讲解" disabled>准备中</button>
+          <input id="seek" type="range" min="0" max="0" step=".01" value="0" aria-label="讲解进度">
+          <span id="clock">0:00 / 0:00</span>
+          <label><span id="lbl-speed">速度</span> <select id="speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+          <button id="mute">静音</button>
+          <button id="cc" aria-pressed="true">字幕</button>
+          <button id="fullscreen">全屏</button>
+        </div>
+        <div class="chapters" id="chapters" aria-label="讲解路线"></div>
+        <p id="metrics" class="metrics" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="lab" class="wrap block"></section>
+
+  <section id="quiz-section" class="wrap block"></section>
+</main>
+
+<footer class="foot wrap">
+  <p class="muted" id="page-colophon"></p>
+</footer>
+
+<script type="module" src="js/main.mjs?v=8"></script>
+</body>
+</html>

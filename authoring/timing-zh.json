@@ -1,0 +1,64 @@
+{
+  "lang": "zh",
+  "duration": 306.848,
+  "scenes": [
+    {
+      "key": "inherit",
+      "start": 0.0,
+      "end": 35.398,
+      "speechStart": 0.32,
+      "speechEnd": 34.0825
+    },
+    {
+      "key": "track",
+      "start": 35.398,
+      "end": 65.42,
+      "speechStart": 35.718,
+      "speechEnd": 64.1055
+    },
+    {
+      "key": "usage",
+      "start": 65.42,
+      "end": 117.522,
+      "speechStart": 65.74,
+      "speechEnd": 116.19
+    },
+    {
+      "key": "overflow",
+      "start": 117.522,
+      "end": 154.552,
+      "speechStart": 117.842,
+      "speechEnd": 153.2295
+    },
+    {
+      "key": "scale",
+      "start": 154.552,
+      "end": 206.246,
+      "speechStart": 154.872,
+      "speechEnd": 204.9345
+    },
+    {
+      "key": "shift",
+      "start": 206.246,
+      "end": 235.548,
+      "speechStart": 206.566,
+      "speechEnd": 234.2285
+    },
+    {
+      "key": "search",
+      "start": 235.548,
+      "end": 284.362,
+      "speechStart": 235.868,
+      "speechEnd": 283.0305
+    },
+    {
+      "key": "handoff",
+      "start": 284.362,
+      "end": 306.848,
+      "speechStart": 284.682,
+      "speechEnd": 305.5195
+    }
+  ],
+  "utterances": 43,
+  "cueCount": 41
+}
