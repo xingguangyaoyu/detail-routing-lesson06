@@ -1,10 +1,9 @@
 """Local static server with HTTP Range support (needed for audio seeking).
 
-    python -X utf8 serve.py [port]     # default port 8123
+python -m http.server does not answer Range requests, so Chromium cannot seek
+inside the narration m4a (seekable stays empty). Use this server instead:
 
-Serve this folder, not the file:// protocol: the pages load ES modules and seek
-inside the narration m4a, and both need real HTTP. The browser also needs Range
-support, which is why plain `python -m http.server` is not enough here.
+    python -X utf8 serve.py [port]     # default port 8123
 """
 import functools
 import os

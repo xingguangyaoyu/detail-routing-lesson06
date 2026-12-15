@@ -4,17 +4,31 @@
 //  - seek gestures keep prior play intent; explicit pause/hide/trial cancel it
 //  - question clock: 10s no-action reveal, then 4s reading, then continue
 //  - trial copies the current scene state; undo/reset touch the copy only
+// Round 7: the narration language and the subtitle language are independent.
+//  audioLang picks the audio track + scene timings + stage/page language;
+//  captionLang picks which language's caption text is shown (or "off").
+//  Captions are matched by utterance id, so a Chinese sentence shows the
+//  matching English line at the moment that sentence is spoken.
 // Lesson-specific rendering, metrics and controls live in stage.mjs.
 
-const CACHE = "v22";
+const CACHE = "v23";
 
-export function mountInteractive({ data, audioUrl, adapter, lang }) {
+export function mountInteractive({ data, lang, audioUrl, adapter, packs, audioLang, subLang }) {
   const $ = (s) => document.querySelector(s);
-  const languageKey=(new URLSearchParams(location.search).get("qa")==="1"?"qa:":"")+"lesson-lang:"+data.id;
+  const QA = new URLSearchParams(location.search).get("qa") === "1";
+  const audioKey = (QA ? "qa:" : "") + "lesson-audio-lang:" + data.id;
+  const subKey = (QA ? "qa:" : "") + "lesson-sub-lang:" + data.id;
+  let packMap = packs && Object.keys(packs).length ? packs : { [data.lang]: data };
+  let audioLangCur = packMap[audioLang] ? audioLang : data.lang;
+  let captionLang = subLang === "off" || packMap[subLang] ? subLang : audioLangCur;
+  let captionOn = captionLang !== "off";
+  data = packMap[audioLangCur];
+  let currentPack = data;
+
   const state = { time: 0, trial: null, savedTime: null, trialSel: null, history: [] };
 
   const stage = $("#stage");
-  const audio = new Audio(audioUrl);
+  const audio = new Audio(audioUrl || `media/${data.lang}.m4a?v=${data.audioSha256.slice(0, 10)}`);
   audio.id = "interactive-audio";
   audio.preload = "metadata";
   audio.hidden = true;
@@ -22,24 +36,48 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
 
   let playing = false, raf = 0, epoch = 0, disposed = false, languageRequest = 0;
   let q = null, qKey = null, qTimer = 0, qLast = 0, lastQ = undefined;
-  let captionOn = true;
   const asked = new Set(), answers = new Map();
   let seekController = null;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  const ui = () => data.ui;
-  const sceneAt = (t) => data.scenes.find((s) => t >= s.start && t < s.end) || data.scenes[data.scenes.length - 1];
+  const ui = () => currentPack.ui;
+  const sceneAt = (t) => currentPack.scenes.find((s) => t >= s.start && t < s.end) || currentPack.scenes[currentPack.scenes.length - 1];
+
+  // Caption text lives in the data packs; index by utterance id so the subtitle
+  // language can differ from the audio language.
+  const capIndex = {};
+  for (const [l, p] of Object.entries(packMap)) {
+    capIndex[l] = new Map((p.captions || []).map((c) => [c.utteranceId, c.text]));
+  }
 
   function stopQ() { clearInterval(qTimer); qTimer = 0; }
+
+  function captionText(utteranceId, ownText, sourceKey) {
+    if (captionLang === "off") return "";
+    if (captionLang === currentPack.lang) return ownText;
+    const alt = capIndex[captionLang]?.get(utteranceId);
+    if (alt != null) return alt;
+    // Fall back to the last caption of the same scene in the subtitle pack.
+    const altPack = packMap[captionLang];
+    if (!altPack) return ownText;
+    let last = null;
+    for (const c of altPack.captions) {
+      if (c.sourceKey === sourceKey) last = c;
+      if (c.utteranceId === utteranceId) return c.text;
+    }
+    return last ? last.text : ownText;
+  }
 
   // A checkpoint holds the clock just past the last caption of its scene; keep
   // that line on screen instead of leaving the caption strip blank.
   function heldCaption() {
     const scene = sceneAt(state.time);
     if (!scene.question || state.time < scene.end - 0.08) return "";
-    const own = data.captions.filter((c) => c.sourceKey === scene.key);
-    return own.length ? own[own.length - 1].text : "";
+    const own = currentPack.captions.filter((c) => c.sourceKey === scene.key);
+    if (!own.length) return "";
+    const last = own[own.length - 1];
+    return captionText(last.utteranceId, last.text, scene.key);
   }
 
   function holdQ() {
@@ -47,7 +85,8 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     const scene = sceneAt(state.time);
     if (!q && scene.question) { q = questionClock(); qKey = scene.key; }
     if (q) q.held = true;
-    $("#countdown").textContent = ui().question.held;
+    const el = $("#countdown");
+    if (el) el.textContent = ui().question.held;
   }
 
   function renderQuestion(scene) {
@@ -87,6 +126,43 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     if (answers.has(key)) $("#answer").textContent = item.replies[answers.get(key)];
   }
 
+  // ---- fullscreen: fit the 16:9 frame inside the available area so the
+  // caption strip (inside the frame) is never pushed out of view ----
+  function fitStage() {
+    const player = $(".player");
+    if (!player) return;
+    if (document.fullscreenElement !== player) { player.style.removeProperty("--stage-w"); return; }
+    const wrap = player.querySelector(".stage-wrap");
+    const frame = player.querySelector(".stage-frame");
+    if (!wrap || !frame) return;
+    const wr = wrap.getBoundingClientRect();
+    let reserve = 0;
+    for (const sel of ["#question", "#trial-banner"]) {
+      const el = player.querySelector(sel);
+      if (!el || el.hidden) continue;
+      if (sel === "#question" && frame.contains(el)) continue;
+      const cs = getComputedStyle(el);
+      if (cs.position === "absolute" || cs.position === "fixed") continue;
+      reserve += el.getBoundingClientRect().height + 8;
+    }
+    const availH = Math.max(120, wr.height - reserve - 4);
+    const availW = Math.max(120, wr.width - 4);
+    // the stage canvas is 960 × 640 (3:2); fit it by width or by height
+    const w = Math.floor(Math.min(availW, availH * 960 / 640));
+    player.style.setProperty("--stage-w", w + "px");
+  }
+
+  function syncControls() {
+    const aa = $("#audio-lang");
+    if (aa) aa.value = audioLangCur;
+    const sa = $("#sub-lang");
+    if (sa) sa.value = captionLang;
+    const cc = $("#cc");
+    if (cc) cc.setAttribute("aria-pressed", String(captionLang !== "off"));
+    const mute = $("#mute");
+    if (mute) mute.textContent = audio.muted ? ui().unmute : ui().mute;
+  }
+
   function render() {
     const focused = stage.contains(document.activeElement)
       ? document.activeElement.closest("[data-hit], [data-cell]") : null;
@@ -106,7 +182,7 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     const action = $("#stage-action");
     if (action) {
       const draggable = !!stage.querySelector('[data-hit="point"], [data-cell][role="button"]');
-      action.hidden = !state.trial && scene.params?.allowTrial===false;
+      action.hidden = !state.trial && scene.params?.allowTrial === false;
       action.textContent = state.trial ? ui().return : data.lang === "zh"
         ? (draggable ? "拖动或点此尝试" : "点此试一试")
         : (draggable ? "Drag or tap to try" : "Tap to try");
@@ -115,15 +191,30 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
 
     $("#clock").textContent = clock(state.time) + " / " + clock(data.duration);
     $("#seek").value = state.time;
-    $("#play").textContent = playing ? ui().pause : qTimer ? ui().holdPlay : ui().play;
-    $("#play").setAttribute("aria-label", $("#play").textContent);
-    const cue = data.captions.find((c) => state.time >= c.start && state.time < c.end);
-    // Captions are spaced one utterance apart; keep the previous line for the
-    // short lead-in so the strip never blinks to empty between sentences.
-    const prev = cue ? null : data.captions.filter((c) => c.end <= state.time).slice(-1)[0];
-    const bridge = prev && state.time - prev.end < 0.8 ? prev.text : "";
-    $("#caption").textContent = state.trial ? ui().trialIdle : cue ? cue.text : bridge || heldCaption();
-    $("#caption").hidden = !captionOn;
+    const playBtn = $("#play");
+    if (playBtn) {
+      playBtn.textContent = playing ? ui().pause : qTimer ? ui().holdPlay : ui().play;
+      playBtn.setAttribute("aria-label", playBtn.textContent);
+    }
+    // Captions: active utterance in the audio language → text in the subtitle
+    // language. Gaps < 0.8 s keep the previous line so the strip does not blink.
+    let capText = "";
+    if (state.trial) {
+      capText = "";
+    } else {
+      const cue = currentPack.captions.find((c) => state.time >= c.start && state.time < c.end);
+      if (cue) capText = captionText(cue.utteranceId, cue.text, cue.sourceKey);
+      else {
+        const prev = currentPack.captions.filter((c) => c.end <= state.time).slice(-1)[0];
+        if (prev && state.time - prev.end < 0.8) capText = captionText(prev.utteranceId, prev.text, prev.sourceKey);
+        else capText = heldCaption();
+      }
+    }
+    const capEl = $("#caption");
+    if (capEl) {
+      capEl.textContent = capText;
+      capEl.hidden = captionLang === "off" || !capText;
+    }
     const noteEl = $("#stage-note");
     if (noteEl) noteEl.textContent = adapter.stageNote?.(scene, state, data) || "";
 
@@ -132,16 +223,25 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
       $("#trial-description").textContent = ui().trialPrefix + clock(state.savedTime ?? state.time) + ui().trialSuffix;
     }
     const metrics = $("#metrics");
-    metrics.textContent = state.trial ? adapter.reportTrial(state, scene, data) : ui().trialIdle;
-    metrics.classList.toggle("bad", !!(state.trial && adapter.trialBad?.(state, scene)));
+    if (metrics) {
+      metrics.textContent = state.trial ? adapter.reportTrial(state, scene, data) : ui().trialIdle;
+      metrics.classList.toggle("bad", !!(state.trial && adapter.trialBad?.(state, scene)));
+    }
 
     if ($("#undo")) $("#undo").disabled = !state.history.length;
     for (const b of document.querySelectorAll("[data-chapter]")) {
       b.setAttribute("aria-current", String(Number(b.dataset.chapter) === scene.chapter));
     }
     adapter.syncBench?.(state, scene, data);
-    if($("#start-trial"))$("#start-trial").disabled=!state.trial && scene.params?.allowTrial===false;
+    if ($("#start-trial")) $("#start-trial").disabled = !state.trial && scene.params?.allowTrial === false;
     renderQuestion(scene);
+    // Order matters only for caption hiding over a question; renderQuestion
+    // just toggled #question, so hide the strip while the question is open.
+    if (capEl) {
+      const qOpen = !$("#question").hidden;
+      if (qOpen && capText) { capEl.hidden = true; }
+    }
+    fitStage();
     if (focusKey != null) {
       stage.querySelector(`[${focusAttribute}="${focusKey}"]`)?.focus({ preventScroll: true });
     }
@@ -150,7 +250,7 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
 
   // ---- trial lifecycle (copy of the verified semantics) ----
   function beginTrial(scene, sel) {
-    if(scene.params?.allowTrial===false && !state.trial)return;
+    if (scene.params?.allowTrial === false && !state.trial) return;
     // Entering a trial always freezes the narration: audio, clock, question timers.
     holdQ();
     pause();
@@ -230,7 +330,8 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     }).catch(() => {
       if (token !== epoch) return;
       pause();
-      $("#metrics").textContent = ui().playFail;
+      const m = $("#metrics");
+      if (m) m.textContent = ui().playFail;
     });
   }
   function continueQ() {
@@ -320,21 +421,11 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     }
   }
 
-  // ---- language switch: same scene key + in-scene fraction ----
-  async function switchLang(lang) {
+  // ---- audio language switch: same scene key + in-scene fraction ----
+  function setAudioLang(lang) {
+    if (!packMap[lang] || lang === audioLangCur) return;
     const request = ++languageRequest;
     pause(); holdQ();
-    let mod;
-    try {
-      try { mod = await import(`./data-${lang}.mjs?v=${CACHE}`); }
-      catch { mod = await import(`./data-${lang}.mjs?v=${CACHE}-r`); }
-    } catch {
-      if (request === languageRequest && !disposed) $("#metrics").textContent = ui().playFail;
-      return;
-    }
-    // A late import must not overwrite a more recent language choice. Read
-    // the current state here so edits made while loading are also preserved.
-    if (request !== languageRequest || disposed) return;
     const s = sceneAt(state.time);
     const frac = (state.time - s.start) / Math.max(0.001, s.end - s.start);
     const savedFrac = state.savedTime != null
@@ -344,9 +435,11 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     const messageKey = benchMsg && Object.keys(data.ui.inputs || {}).find(
       (key) => data.ui.inputs[key] === benchMsg.textContent && benchMsg.textContent
     );
-    data = mod.default;
+    audioLangCur = lang;
+    currentPack = packMap[lang];
+    data = currentPack;
     audio.src = `media/${lang}.m4a?v=${data.audioSha256.slice(0, 10)}`;
-    try { localStorage.setItem(languageKey, lang); } catch {}
+    try { localStorage.setItem(audioKey, lang); } catch {}
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     for (const b of document.querySelectorAll("[data-lang]")) {
       b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
@@ -354,7 +447,7 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     rebuildNav();
     adapter.applyI18n?.(data);
     if (benchMsg) benchMsg.textContent = messageKey ? data.ui.inputs[messageKey] || "" : "";
-    $("#mute").textContent = audio.muted ? ui().unmute : ui().mute;
+    syncControls();
     $("#seek").max = data.duration;
     const s2 = data.scenes.find((x) => x.key === s.key) || data.scenes[0];
     state.time = s2.start + frac * (s2.end - s2.start);
@@ -367,6 +460,18 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     audio.currentTime = state.time;
     render();
     if (q) $("#countdown").textContent = ui().question.held;
+    if (request !== languageRequest) return;
+  }
+
+  // ---- caption language switch: text only, clock untouched ----
+  function setCaptionLang(lang) {
+    if (lang !== "off" && !packMap[lang]) return;
+    captionLang = lang;
+    captionOn = lang !== "off";
+    try { localStorage.setItem(subKey, lang); } catch {}
+    syncControls();
+    lastQ = undefined;
+    render();
   }
 
   // ---- wiring ----
@@ -374,26 +479,38 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     get state() { return state; },
     get data() { return data; },
     get playing() { return playing; },
+    get audioLang() { return audioLangCur; },
+    get captionLang() { return captionLang; },
     sceneAt,
     beginTrial, endTrial, editTrial, undoTrial, resetTrial,
-    pause, play, locate, continueQ, holdQ, render, switchLang,
+    pause, play, locate, continueQ, holdQ, render,
+    switchLang: setAudioLang, setAudioLang, setCaptionLang, fitStage,
   };
 
   $("#play").onclick = () => { if (qTimer) { holdQ(); pause(); } else playing ? pause() : play(); };
   seekController = bindSeek($("#seek"), { isPlaying: () => playing, pause, seek: (t) => locate(t), play });
   $("#seek").max = data.duration;
   $("#speed").onchange = () => { audio.playbackRate = Number($("#speed").value); };
-  $("#cc").onclick = () => {
-    captionOn = !captionOn;
-    $("#cc").setAttribute("aria-pressed", String(captionOn));
-    render();
-  };
+  if ($("#audio-lang")) {
+    $("#audio-lang").onchange = (e) => setAudioLang(e.target.value);
+  }
+  if ($("#sub-lang")) {
+    $("#sub-lang").onchange = (e) => setCaptionLang(e.target.value);
+  }
+  if ($("#cc")) {
+    $("#cc").onclick = () => {
+      captionOn = !captionOn;
+      setCaptionLang(captionOn ? (captionLang === "off" ? audioLangCur : captionLang) : "off");
+    };
+  }
   $("#mute").onclick = () => {
     audio.muted = !audio.muted;
     $("#mute").textContent = audio.muted ? ui().unmute : ui().mute;
   };
-  $("#fullscreen").onclick = () =>
+  if ($("#fullscreen")) $("#fullscreen").onclick = () =>
     document.fullscreenElement ? document.exitFullscreen() : $(".player").requestFullscreen();
+  document.addEventListener("fullscreenchange", fitStage);
+  window.addEventListener("resize", fitStage);
   if ($("#continue")) $("#continue").onclick = continueQ;
   if ($("#hold")) $("#hold").onclick = () => { holdQ(); pause(); };
   if ($("#return")) $("#return").onclick = () => endTrial();
@@ -410,7 +527,7 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
   if ($("#step-end")) $("#step-end").onclick = () => jumpTo(sceneAt(state.time).end - 0.05);
 
   for (const b of document.querySelectorAll("[data-lang]")) {
-    b.onclick = () => switchLang(b.dataset.lang);
+    b.onclick = () => setAudioLang(b.dataset.lang);
   }
   adapter.wire?.(api);
 
@@ -422,7 +539,7 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
       state.time = data.duration; pause();
     }
   });
-  audio.addEventListener("error", () => { pause(); $("#metrics").textContent = ui().audioError; });
+  audio.addEventListener("error", () => { pause(); const m = $("#metrics"); if (m) m.textContent = ui().audioError; });
 
   // Playback watchdog: if audio claims playing but the clock stalls (observed
   // once as a transient in background tabs), nudge play() again. The clock
@@ -458,16 +575,19 @@ export function mountInteractive({ data, audioUrl, adapter, lang }) {
     disposed = true; holdQ(); playing = false; epoch++;
     audio.pause(); cancelAnimationFrame(raf);
     document.removeEventListener("visibilitychange", onHidden);
+    document.removeEventListener("fullscreenchange", fitStage);
+    window.removeEventListener("resize", fitStage);
   };
   window.addEventListener("pagehide", dispose, { once: true });
   window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
   for (const b of document.querySelectorAll("[data-lang]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    b.setAttribute("aria-pressed", String(b.dataset.lang === audioLangCur));
   }
-  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.documentElement.lang = audioLangCur === "zh" ? "zh-CN" : "en";
   rebuildNav();
   adapter.applyI18n?.(data);
+  syncControls();
   $("#play").disabled = false;
   render();
   return { pause, pauseForPractice: () => { holdQ(); pause(); }, dispose };

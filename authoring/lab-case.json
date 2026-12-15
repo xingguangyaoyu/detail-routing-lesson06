@@ -1,34 +1,146 @@
 {
-  "instance": "12x8 grid, same six terminals as the lecture, bend column is the free variable",
+  "instance": "12x8 grid, M1 horizontal / M2 vertical / track cap 2; new terminal set (different rows from the film), bend column is the free variable",
   "terminals": {
-    "A": [1, 1],
-    "B": [1, 2],
-    "C": [1, 5],
-    "D": [6, 1],
-    "E": [6, 6],
-    "F": [6, 5]
+    "A": [
+      2,
+      1
+    ],
+    "B": [
+      2,
+      2
+    ],
+    "C": [
+      2,
+      6
+    ],
+    "D": [
+      9,
+      3
+    ],
+    "E": [
+      9,
+      5
+    ],
+    "F": [
+      9,
+      7
+    ]
   },
   "nets": [
-    { "id": "n1", "pins": ["A", "F"] },
-    { "id": "n2", "pins": ["C", "D"] },
-    { "id": "n3", "pins": ["B", "E"] }
+    {
+      "id": "n1",
+      "pins": [
+        "A",
+        "E"
+      ]
+    },
+    {
+      "id": "n2",
+      "pins": [
+        "B",
+        "F"
+      ]
+    },
+    {
+      "id": "n3",
+      "pins": [
+        "C",
+        "D"
+      ]
+    }
   ],
-  "bendRange": [2, 7],
-  "defaultBends": { "n1": 6, "n2": 6, "n3": 6 },
-  "target": { "total": 0 },
+  "bendRange": [
+    2,
+    8
+  ],
+  "defaultBends": {
+    "n1": 6,
+    "n2": 6,
+    "n3": 6
+  },
+  "defaultColumnSix": [
+    {
+      "span": "y1-2",
+      "usage": 1
+    },
+    {
+      "span": "y2-3",
+      "usage": 2
+    },
+    {
+      "span": "y3-4",
+      "usage": 3
+    },
+    {
+      "span": "y4-5",
+      "usage": 3
+    },
+    {
+      "span": "y5-6",
+      "usage": 2
+    },
+    {
+      "span": "y6-7",
+      "usage": 1
+    }
+  ],
+  "defaultOverflow": {
+    "total": 2,
+    "max": 1,
+    "count": 2
+  },
+  "overflowSpans": [
+    "y3-4 (rows 3–4)",
+    "y4-5 (rows 4–5)"
+  ],
+  "target": {
+    "total": 0
+  },
   "knownGoodBends": [
-    { "n1": 6, "n2": 5, "n3": 6 },
-    { "n1": 6, "n2": 6, "n3": 7 },
-    { "n1": 4, "n2": 6, "n3": 6 },
-    { "n1": 5, "n2": 6, "n3": 7 }
+    {
+      "n1": 6,
+      "n2": 6,
+      "n3": 5
+    },
+    {
+      "n1": 6,
+      "n2": 5,
+      "n3": 6
+    },
+    {
+      "n1": 5,
+      "n2": 6,
+      "n3": 6
+    },
+    {
+      "n1": 6,
+      "n2": 6,
+      "n3": 4
+    },
+    {
+      "n1": 6,
+      "n2": 7,
+      "n3": 6
+    },
+    {
+      "n1": 8,
+      "n2": 6,
+      "n3": 6
+    }
+  ],
+  "steps": [
+    "Step 1: click the two vertical spans of column 6 whose usage exceeds 2 (rows 3–4 and 4–5). Clicks on blank space, horizontal spans, other columns, or spans at/below cap each get a specific reply.",
+    "Step 2: drag any of the three vertical runs (arrow keys work when focused) until total overflow is 0. Metrics and the column-6 usage list update live.",
+    "Step 3: pick the sentence that explains why one move is enough (B: the moved net keeps its length, one horizontal run changes row, column 6 loses one wire); result table compares column 6 before/after with the student's own bends."
   ],
   "rejects": [
     "moving a terminal instead of a bend",
     "reducing the number of nets",
-    "raising the track capacity above 2"
+    "raising the track capacity above 2",
+    "saying capacity changed (step 3 option A) or that nets got shorter (option C)"
   ],
   "followUp": {
-    "question": "把 n2 的拐点从第 6 列挪到第 5 列之后，total 从 3 变成 0，但第 6 列某一段的 usage 仍然是 2。为什么那一段不算溢出？",
-    "answer": "usage 2 正好等于 cap 2，溢出只算超出的部分，max(0, 2 − 2) = 0。用满不等于溢出——上一课在 GCell 边上也是这条规则。"
+    "question": "If capacity rose from 2 to 3, would the original layout (all bends at column 6) still overflow? What would total overflow be?",
+    "answer": "No: total overflow 0. The two spans at usage 3 give max(0, 3 − 3) = 0. Capacity is set by the process, not a knob, which is why shifting bends is the usual fix."
   }
 }

@@ -2,7 +2,8 @@
   "schema": "course-design/v2",
   "delivery": {
     "languages": [
-      "zh"
+      "zh",
+      "en"
     ],
     "entry": "index.html",
     "labTerminals": {
@@ -143,16 +144,15 @@
   "lab": {
     "caseFile": "authoring/lab-case.json",
     "operations": [
-      "在 12×8 网格上看到 6 个端子，和已经连好的三条默认 L 形路径",
-      "拖动某条 net 的拐点列，实时看到该列竖轨的 usage 条变高或变低",
-      "读三个实时指标（total / max / count），判断当前方案堵在哪里",
-      "把三条 net 的拐点错开，直到 total 归零"
+      "第 1 步：在图上点第 6 列里 usage 超过 2 的竖段（第 3–4 行、第 4–5 行）；点到空白、水平段、别的列或未超标的段都会给出具体回复",
+      "第 2 步：拖三条竖线（聚焦后也可用左右方向键），把总溢出压到 0；三个指标和第 6 列逐段 usage 列表实时更新",
+      "第 3 步：在 A/B/C 三句话里选出「为什么只挪一条就够」的正确解释，提交后结果表按学生自己的拐点列对比第 6 列前后 usage"
     ],
     "decisions": [
       "先看哪个数：count 指出有几根轨道超标，max 指出最糟的一根，total 决定是否合格",
-      "错开哪一条：把拐点挪到 usage 低的列，而不是三条一起挪"
+      "错开哪一条：把拐点挪到别的列，一条就能让 total 归零；要能说清被挪的 net 总长没变、只是换了一行横走"
     ],
-    "deliverable": "一组拐点列（c1, c2, c3），使三条 net 端点不变、路径只在 M1/M2 上、total 溢出为 0",
+    "deliverable": "三条 net 的拐点列（在 [2,8] 内）、第 1 步选出的两段超标竖段，以及第 3 步的正确解释；结果表给出第 6 列前后 usage 对比",
     "grading": {
       "accepts": "三条 net 的端点与给定端子一致，路径合法（水平段在 M1、垂直段在 M2、不穿 blockage），total 溢出 = 0",
       "rejects": "只把某条 net 拉直却动了端点；total 仍大于 0"
@@ -174,7 +174,8 @@
       "newLearning": "两者都是「容量单位」，但尺度差一层：边以 GCell 为单位，轨道以相邻格点之间的一段为单位。",
       "whyNeeded": "不讲清尺度变化，学生会把上一课的边容量直接套到轨道上，误以为什么都没变。",
       "narration": {
-        "zh": "先摆出上一课那张版图：线一条条画上去，格子之间那条边写着 3 条、cap 2、多 1 条。然后把其中一个格子放大：往下切一层，切到每一层、每一根轨道。为什么要往下切？因为边上的容量只是估计，真做出来线要落在具体轨道上，同一根排不下就是排不下。"
+        "zh": "先摆出上一课那张版图：线一条条画上去，格子之间那条边写着 3 条、cap 2、多 1 条。然后把其中一个格子放大：往下切一层，切到每一层、每一根轨道。为什么要往下切？因为边上的容量只是估计，真做出来线要落在具体轨道上，同一根排不下就是排不下。",
+        "en": "Open on last lesson's floorplan: wires drawn one by one, the shared edge labelled 3 nets, cap 2, one too many. Then zoom into one tile: one level deeper, down to each layer and each track. Why? Because capacity at the edge is only an estimate; built for real, wires land on specific tracks, and if a track cannot fit them, it cannot."
       },
       "actions": [
         {
@@ -214,7 +215,8 @@
       "newLearning": "M1 只承载水平段、M2 只承载垂直段；路径拐弯处换层打 via。",
       "whyNeeded": "不知道一段属于哪一层，就无法判断两条 net 是否共用同一根轨道。",
       "narration": {
-        "zh": "网格先出现，然后两层分开：横的所有水平段属于 M1，竖的所有垂直段属于 M2，拐点处打一个 via。"
+        "zh": "网格先出现，然后两层分开：横的所有水平段属于 M1，竖的所有垂直段属于 M2，拐点处打一个 via。",
+        "en": "The grid appears first, then the two layers separate: every horizontal stretch belongs to M1, every vertical stretch to M2, and a via joins them at the turn."
       },
       "actions": [
         {
@@ -279,7 +281,8 @@
       "newLearning": "usage 按段累加：共享同一段的 net 越多，该段 usage 越高。",
       "whyNeeded": "这是本课唯一的计算动作；不算这一段，后面的溢出与统计都无从谈起。",
       "narration": {
-        "zh": "三条 net 依次落线，全部压到第 6 列；右边一排横条跟着长，笔走过哪一段，哪一段才长。最上面那一段只长到 1，中间三段长到 3。可一根轨道最多排两根，多出来那条没地方放——排不下的部分记成一个数，叫溢出。"
+        "zh": "三条 net 依次落线，全部压到第 6 列；右边一排横条跟着长，笔走过哪一段，哪一段才长。最上面那一段只长到 1，中间三段长到 3。可一根轨道最多排两根，多出来那条没地方放——排不下的部分记成一个数，叫溢出。",
+        "en": "Three nets land one after another, all bending at column 6; the bars on the right grow only as the pen reaches each span. The top span reaches 1, the middle three reach 3. One track holds at most two wires, so the extra one has nowhere to sit — the part that does not fit is recorded as a number called overflow."
       },
       "actions": [
         {
@@ -371,7 +374,8 @@
       "newLearning": "total 是全部超出部分之和，max 是最差的一根，count 是有几根超标。",
       "whyNeeded": "只报一个总数，学生无法区分「一处尖峰」和「一片弥散」。",
       "narration": {
-        "zh": "先算：每段拿 usage 减容量，3 减 2 得 1，三段都一样。再答为什么容量是 2：这 3 个单位宽，两头各留 0.5 的间距，正好并排两根。最后是三个统计量，总数 3、最大 1、条数 3。"
+        "zh": "先算：每段拿 usage 减容量，3 减 2 得 1，三段都一样。再答为什么容量是 2：这 3 个单位宽，两头各留 0.5 的间距，正好并排两根。最后是三个统计量，总数 3、最大 1、条数 3。",
+        "en": "First the arithmetic: usage minus capacity, 3 minus 2 gives 1, same on all three spans. Then why capacity is 2: the strip is 3 units wide, half a unit is kept as spacing at each end, and exactly two wires fit side by side. Finally the three statistics: total 3, max 1, count 3."
       },
       "actions": [
         {
@@ -441,7 +445,8 @@
       "newLearning": "拐点列是自由变量；把它挪开一列，共享的段被摊到另一根轨道上。",
       "whyNeeded": "学生容易以为消溢出必须少走线或加容量，这里要看到第三条路。",
       "narration": {
-        "zh": "把 C→D 这条的拐点从第 6 列滑到第 5 列：第 6 列上就只剩两条，右边两排横条一对比，3 变成 2，两个读数一起数到 0。"
+        "zh": "把 C→D 这条的拐点从第 6 列滑到第 5 列：第 6 列上就只剩两条，右边两排横条一对比，3 变成 2，两个读数一起数到 0。",
+        "en": "Slide the bend of C→D from column 6 to column 5: column 6 is left with two wires, the two sets of bars are compared side by side, and both readouts count down to 0."
       },
       "actions": [
         {
@@ -520,7 +525,8 @@
       "newLearning": "三条 net 的拐点列可以各自选择，只要不叠在同一列上。",
       "whyNeeded": "把决定权交给学生，实验才有可做的判断。",
       "narration": {
-        "zh": "换一组端子、同样的规则：三条 net 的端点固定，拐点列留成问号，下面在图上直接拖，不再给滑块。"
+        "zh": "换一组端子、同样的规则：三条 net 的端点固定，拐点列留成问号，下面在图上直接拖，不再给滑块。",
+        "en": "New terminals, same rules: the endpoints of the three nets are fixed, the bend columns are left as question marks, and the lab below drags lines on the drawing instead of offering sliders."
       },
       "actions": [
         {
@@ -564,7 +570,8 @@
       "newLearning": "cap = ⌊(L+s)/(w+s)⌋；30 µm 边长、20 nm 线宽与间距得 750；GCell 实际切 10–20 根；M4 pitch 翻倍只剩 375。",
       "whyNeeded": "第三轮只说了「3 个单位放 2 根」，没给式子和量级，学生会以为 cap 是题设。",
       "narration": {
-        "zh": "一条边画成 42 道刻度（每 10 根一道），公式、代入、750 依次出现，然后是三行对照：GCell 常见 10/20 根、本课 3 根、M4 375 根。"
+        "zh": "一条边画成 42 道刻度（每 10 根一道），公式、代入、750 依次出现，然后是三行对照：GCell 常见 10/20 根、本课 3 根、M4 375 根。",
+        "en": "One edge is drawn as 42 ticks (one per 10 tracks); formula, substitution and 750 appear in turn, then three comparison rows: typical GCell 10/20 tracks, this lesson's 3 units, and M4 at 375."
       },
       "actions": [
         {
@@ -610,7 +617,8 @@
       "newLearning": "拆线重布 + 协商式拥塞：代价 (b + h) × p，历史代价每轮累加；四条 net 的算例 3 → 1 → 0。",
       "whyNeeded": "第 6 幕是人工挪一条，跳到「布线器自动」中间缺一环。",
       "narration": {
-        "zh": "四条 net 的网格，第 6 列标红；拆掉一条，虚线残影留在原处，再在第 2 列重画，右侧曲线 3 → 1；第二轮 → 0。代价面板里 p 跟着最坏 usage 走，h 每轮涨。"
+        "zh": "四条 net 的网格，第 6 列标红；拆掉一条，虚线残影留在原处，再在第 2 列重画，右侧曲线 3 → 1；第二轮 → 0。代价面板里 p 跟着最坏 usage 走，h 每轮涨。",
+        "en": "Four nets on the grid with column 6 in red; one net is ripped up, its dashed ghost stays behind and is redrawn at column 2, the curve on the right steps 3 → 1; the second round reaches 0. In the cost panel p follows the worst usage and h grows each round."
       },
       "actions": [
         {
@@ -674,37 +682,44 @@
       "js/dr-model.mjs"
     ],
     "browser": [
-      "evidence/01-inherit-early.png",
-      "evidence/02-inherit-lens.png",
-      "evidence/03-track-unit.png",
-      "evidence/04-track-via.png",
-      "evidence/05-usage-bars.png",
-      "evidence/06-usage-count.png",
-      "evidence/07-usage-over.png",
-      "evidence/08-overflow-section.png",
-      "evidence/09-overflow-compare.png",
-      "evidence/10-scale-formula.png",
-      "evidence/11-scale-real.png",
-      "evidence/12-scale-rows.png",
-      "evidence/13-shift.png",
-      "evidence/14-shift-zero.png",
-      "evidence/15-search-rip.png",
-      "evidence/16-search-cost.png",
-      "evidence/17-search-run.png",
-      "evidence/18-handoff.png",
-      "evidence/19-checkpoint.png",
-      "evidence/20-trial-drag.png",
-      "evidence/21-lab-initial.png",
-      "evidence/22-lab-pass.png",
-      "evidence/23-quiz.png"
+      "evidence/r7-01-inherit-lens.png",
+      "evidence/r7-02-inherit-landed.png",
+      "evidence/r7-03-inherit-ruler.png",
+      "evidence/r7-04-track-via.png",
+      "evidence/r7-05-usage-bars.png",
+      "evidence/r7-06-usage-slot.png",
+      "evidence/r7-07-usage-over.png",
+      "evidence/r7-08-overflow-three.png",
+      "evidence/r7-09-overflow-compare.png",
+      "evidence/r7-10-scale-formula.png",
+      "evidence/r7-11-scale-rows.png",
+      "evidence/r7-12-shift-move.png",
+      "evidence/r7-13-shift-zero.png",
+      "evidence/r7-14-search-slide.png",
+      "evidence/r7-15-search-curve.png",
+      "evidence/r7-16-hero.png",
+      "evidence/r7-17-zh-audio-en-sub.png",
+      "evidence/r7-18-en-overflow.png",
+      "evidence/r7-19-en-handoff.png",
+      "evidence/r7-20-checkpoint.png",
+      "evidence/r7-21-checkpoint-answer.png",
+      "evidence/r7-22-trial-drag.png",
+      "evidence/r7-23-lab-start.png",
+      "evidence/r7-24-lab-step2.png",
+      "evidence/r7-25-lab-zero.png",
+      "evidence/r7-26-lab-done.png",
+      "evidence/r7-27-quiz.png",
+      "evidence/r7-28-fullscreen.png",
+      "evidence/r7-29-lab-en.png",
+      "evidence/r7-30-mobile-player.png",
+      "evidence/r7-31-mobile-lab.png"
     ],
     "qualityReview": "authoring/quality-review.md",
-    "unverified": {
-      "listening": "no speaker on this machine; only ASR read-back and caption spans",
-      "english": "single language this round; no English narration or UI",
-      "crossSection": "the 0.5 spacing is a schematic, not a real DRC stack",
-      "narrowScreen": "390 px lab legibility not captured",
-      "learningEffect": "no student run; the in-film drag is untested on a real learner"
-    }
+    "unverified": [
+      "English narration was not listened to by ear; timing is machine-aligned to word boundaries and checked by check_narrated_lesson.py",
+      "Chinese audio track is unchanged from round 6 (re-timed from the same cached clips)",
+      "No student run: the lab flow was driven by scripted clicks/drags in headless Chrome, not by a real learner",
+      "Narrow screens (390 px) were checked for overflow and legibility by screenshot only"
+    ]
   }
 }

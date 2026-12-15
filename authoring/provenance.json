@@ -1,14 +1,16 @@
 {
   "voices": {
-    "zh": "zh-CN-XiaoyiNeural"
+    "zh": "zh-CN-XiaoyiNeural",
+    "en": "en-GB-SoniaNeural"
   },
   "rate": "+0%",
   "readingDictVersion": "reading-rules-2026-12-12.1",
   "captionMode": "utterance-sentence-real",
-  "scenes": "c81e593380cd19f671a088fb511768942c4d34794ea13fbe6fadccaf0604d1af",
-  "script": "a74b1b2715c927ead9da36a19335e532880195c9074c854e01637dcccc38e751",
+  "scenes": "a3b9eadeb75629249f7c2bbc71dcf4e898e7728915a7f1c98d0d2d5412dd04b3",
+  "script": "0aa24cf10411d4ad77ba6bbb92454fd14626a0436682b227d7d9106f803c0dc9",
   "media": {
-    "zh": "fb437b1a777fb2cfa39637def7dda94d25f7163ccedb6d880631649d606810f2"
+    "zh": "fb437b1a777fb2cfa39637def7dda94d25f7163ccedb6d880631649d606810f2",
+    "en": "768ff488424848e36d5748d3ce7e577deb6aadc7ed2663451caa72961993d971"
   },
   "lead": 0.22,
   "tail": 0.45

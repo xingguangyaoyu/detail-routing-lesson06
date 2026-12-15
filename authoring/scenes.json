@@ -3,59 +3,69 @@
   "id": "detail-routing-lesson06",
   "readingRules": "reading-rules-2026-12-12.1",
   "voices": {
-    "zh": "zh-CN-XiaoyiNeural"
+    "zh": "zh-CN-XiaoyiNeural",
+    "en": "en-GB-SoniaNeural"
   },
   "rate": "+0%",
   "title": {
-    "zh": "Detailed Routing 第 6 课 · 轨道用量与容量"
+    "zh": "Detailed Routing 第 6 课 · 轨道用量与容量",
+    "en": "Detailed Routing Lesson 06 · Track Usage and Capacity"
   },
   "chapters": [
     {
       "id": 1,
       "title": {
-        "zh": "从格子到轨道"
+        "zh": "从格子到轨道",
+        "en": "From tiles to tracks"
       }
     },
     {
       "id": 2,
       "title": {
-        "zh": "一根轨道是什么"
+        "zh": "一根轨道是什么",
+        "en": "What one track is"
       }
     },
     {
       "id": 3,
       "title": {
-        "zh": "usage 逐段累加"
+        "zh": "usage 逐段累加",
+        "en": "Usage adds up per track"
       }
     },
     {
       "id": 4,
       "title": {
-        "zh": "三个溢出统计"
+        "zh": "三个溢出统计",
+        "en": "Three overflow statistics"
       }
     },
     {
       "id": 5,
       "title": {
-        "zh": "容量是算出来的"
+        "zh": "容量是算出来的",
+        "en": "Capacity is computed"
       }
     },
     {
       "id": 6,
       "title": {
-        "zh": "把拐点错开"
+        "zh": "把拐点错开",
+        "en": "Shift the bends"
       }
     },
     {
       "id": 7,
       "title": {
-        "zh": "拆线重布"
+        "zh": "拆线重布",
+        "en": "Rip-up and reroute"
       }
     },
     {
       "id": 8,
       "title": {
-        "zh": "换一组端子"
+        "zh": "换一组端子",
+        "en": "New terminals, your call"
       }
     }
   ],
@@ -64,7 +74,8 @@
       "key": "inherit",
       "chapter": 1,
       "title": {
-        "zh": "尺度从格子换成轨道"
+        "zh": "尺度从格子换成轨道",
+        "en": "From tiles to tracks"
       },
       "view": "inherit",
       "utterances": {
@@ -88,6 +99,28 @@
             "id": "inh-4",
             "displayText": "所以问题没变，是尺子变小了。",
             "speechText": "所以问题没变，是尺子变小了。"
+          }
+        ],
+        "en": [
+          {
+            "id": "inh-1",
+            "displayText": "The last lesson counted edges between GCells: how many wires an edge can carry, and how to record the excess. That was measured in tiles.",
+            "speechText": "The last lesson counted edges between GCells: how many wires an edge can carry, and how to record the excess. That was measured in tiles."
+          },
+          {
+            "id": "inh-2",
+            "displayText": "Detailed routing cuts one level deeper, down to each layer and each track. Which track a wire actually sits on is decided here.",
+            "speechText": "Detailed routing cuts one level deeper, down to each layer and each track. Which track a wire actually sits on is decided here."
+          },
+          {
+            "id": "inh-3",
+            "displayText": "Why go deeper? Because an edge's capacity is only an estimate. When the layout is built, every wire lands on a specific track, and if a track cannot fit the wires, it simply cannot.",
+            "speechText": "Why go deeper? Because an edge's capacity is only an estimate. When the layout is built, every wire lands on a specific track, and if a track cannot fit the wires, it simply cannot."
+          },
+          {
+            "id": "inh-4",
+            "displayText": "So the question has not changed. The ruler has just got smaller.",
+            "speechText": "So the question has not changed. The ruler has just got smaller."
           }
         ]
       },
@@ -123,6 +156,38 @@
             "utterance": "inh-4",
             "phrase": "尺子变小了"
           }
+        ],
+        "en": [
+          {
+            "action": "coarse",
+            "utterance": "inh-1",
+            "phrase": "edges between GCells"
+          },
+          {
+            "action": "layers",
+            "utterance": "inh-2",
+            "phrase": "each layer"
+          },
+          {
+            "action": "tracks",
+            "utterance": "inh-2",
+            "phrase": "each track"
+          },
+          {
+            "action": "zoom",
+            "utterance": "inh-2",
+            "phrase": "cuts one level deeper"
+          },
+          {
+            "action": "land",
+            "utterance": "inh-3",
+            "phrase": "specific track"
+          },
+          {
+            "action": "ruler",
+            "utterance": "inh-4",
+            "phrase": "ruler has just got smaller"
+          }
         ]
       },
       "params": {
@@ -133,7 +198,8 @@
       "key": "track",
       "chapter": 2,
       "title": {
-        "zh": "一根轨道是一个格点段"
+        "zh": "一根轨道是一个格点段",
+        "en": "One track is one grid segment"
       },
       "view": "track",
       "utterances": {
@@ -162,6 +228,33 @@
             "id": "trk-5",
             "displayText": "所以一条路径，就是一段 M1 加一段 M2。",
             "speechText": "所以一条路径，就是一段 M1 加一段 M2。"
+          }
+        ],
+        "en": [
+          {
+            "id": "trk-1",
+            "displayText": "Start with this 12 by 8 grid. The dots are grid points. Wires can only start and end on them.",
+            "speechText": "Start with this 12 by 8 grid. The dots are grid points. Wires can only start and end on them."
+          },
+          {
+            "id": "trk-2",
+            "displayText": "There are only two layers here: M1 runs horizontally, and M2 runs vertically.",
+            "speechText": "There are only two layers here: M1 runs horizontally, and M2 runs vertically."
+          },
+          {
+            "id": "trk-3",
+            "displayText": "The stretch between two adjacent grid points is one track. The horizontal stretch is M1; the vertical stretch is M2.",
+            "speechText": "The stretch between two adjacent grid points is one track. The horizontal stretch is M1; the vertical stretch is M2."
+          },
+          {
+            "id": "trk-4",
+            "displayText": "To go both across and up, the wire has to change layer where it turns: that is a via.",
+            "speechText": "To go both across and up, the wire has to change layer where it turns: that is a via."
+          },
+          {
+            "id": "trk-5",
+            "displayText": "So one path is one M1 stretch plus one M2 stretch.",
+            "speechText": "So one path is one M1 stretch plus one M2 stretch."
           }
         ]
       },
@@ -192,6 +285,33 @@
             "utterance": "trk-5",
             "phrase": "一段 M1 加一段 M2"
           }
+        ],
+        "en": [
+          {
+            "action": "grid",
+            "utterance": "trk-1",
+            "phrase": "grid points"
+          },
+          {
+            "action": "layers",
+            "utterance": "trk-2",
+            "phrase": "M2 runs vertically"
+          },
+          {
+            "action": "unit",
+            "utterance": "trk-3",
+            "phrase": "is one track"
+          },
+          {
+            "action": "via",
+            "utterance": "trk-4",
+            "phrase": "that is a via"
+          },
+          {
+            "action": "whole",
+            "utterance": "trk-5",
+            "phrase": "one M1 stretch plus one M2 stretch"
+          }
         ]
       },
       "params": {
@@ -202,7 +322,8 @@
       "key": "usage",
       "chapter": 3,
       "title": {
-        "zh": "三条 net 叠在同一列"
+        "zh": "三条 net 叠在同一列",
+        "en": "Three nets stack on one column"
       },
       "view": "usage",
       "utterances": {
@@ -236,6 +357,38 @@
             "id": "usg-6",
             "displayText": "排不下的部分，布线器记成一个数，叫溢出。它得把这个数一路压到零，这块版图才算能造出来。",
             "speechText": "排不下的部分，布线器记成一个数，叫溢出。它得把这个数一路压到零，这块版图才算能造出来。"
+          }
+        ],
+        "en": [
+          {
+            "id": "usg-1",
+            "displayText": "Six terminals, three on the left, three on the right. The pairs cross: A to F, C to D, B to E.",
+            "speechText": "Six terminals, three on the left, three on the right. The pairs cross: A to F, C to D, B to E."
+          },
+          {
+            "id": "usg-2",
+            "displayText": "Each net goes across first, then vertical: along its own row to column 6, then up or down. A and B go up; C goes down.",
+            "speechText": "Each net goes across first, then vertical: along its own row to column 6, then up or down. A and B go up; C goes down."
+          },
+          {
+            "id": "usg-3",
+            "displayText": "Here is the question: on the five vertical tracks of column 6, how many nets pass through each one?",
+            "speechText": "Here is the question: on the five vertical tracks of column 6, how many nets pass through each one?"
+          },
+          {
+            "id": "usg-4",
+            "displayText": "Count from the bottom. The lowest stretch is used by A and C once each, so its usage is 2. The middle three carry all three nets: usage 3. The top stretch carries only B: usage 1.",
+            "speechText": "Count from the bottom. The lowest stretch is used by A and C once each, so its usage is 2. The middle three carry all three nets: usage 3. The top stretch carries only B: usage 1."
+          },
+          {
+            "id": "usg-5",
+            "displayText": "But one track holds at most two wires. The middle three have usage 3. The extra wire has nowhere to sit.",
+            "speechText": "But one track holds at most two wires. The middle three have usage 3. The extra wire has nowhere to sit."
+          },
+          {
+            "id": "usg-6",
+            "displayText": "The part that does not fit is recorded as a number called overflow. The router has to push it all the way to zero before this layout can be built.",
+            "speechText": "The part that does not fit is recorded as a number called overflow. The router has to push it all the way to zero before this layout can be built."
           }
         ]
       },
@@ -271,6 +424,38 @@
             "utterance": "usg-6",
             "phrase": "叫溢出"
           }
+        ],
+        "en": [
+          {
+            "action": "pins",
+            "utterance": "usg-1",
+            "phrase": "Six terminals"
+          },
+          {
+            "action": "routes",
+            "utterance": "usg-2",
+            "phrase": "goes across first"
+          },
+          {
+            "action": "ask",
+            "utterance": "usg-3",
+            "phrase": "how many nets pass"
+          },
+          {
+            "action": "count",
+            "utterance": "usg-4",
+            "phrase": "Count from the bottom"
+          },
+          {
+            "action": "over",
+            "utterance": "usg-5",
+            "phrase": "nowhere to sit"
+          },
+          {
+            "action": "name",
+            "utterance": "usg-6",
+            "phrase": "called overflow"
+          }
         ]
       },
       "params": {
@@ -290,6 +475,19 @@
             "对。A 和 C 各走一次，所以是 2。往上才是三条重叠的那三段。",
             "不对。3 是中间那三段；最下面这一段只有 A 和 C 两条。"
           ]
+        },
+        "en": {
+          "prompt": "On the lowest stretch of column 6 (rows 1–2), what is the usage?",
+          "choices": [
+            "1",
+            "2",
+            "3"
+          ],
+          "replies": [
+            "No. Both A and C pass through this stretch: C comes down from row 5, and A goes up from row 1.",
+            "Yes. A and C each pass once, so usage is 2. The overlap of three is higher up.",
+            "No. 3 is the middle three stretches; the lowest one carries only A and C."
+          ]
         }
       }
     },
@@ -297,7 +495,8 @@
       "key": "overflow",
       "chapter": 4,
       "title": {
-        "zh": "三个统计量不是一回事"
+        "zh": "三个统计量不是一回事",
+        "en": "Three statistics, not one"
       },
       "view": "overflow",
       "utterances": {
@@ -326,6 +525,33 @@
             "id": "ovf-4",
             "displayText": "要是一根轨道上就溢了 3，总数也是 3，可它扎在一个点上，处理办法完全不一样。",
             "speechText": "要是一根轨道上就溢了 3，总数也是 3，可它扎在一个点上，处理办法完全不一样。"
+          }
+        ],
+        "en": [
+          {
+            "id": "ovf-1",
+            "displayText": "Back to column 6: subtract capacity from usage. 3 minus 2 gives 1, and the same holds for all three stretches.",
+            "speechText": "Back to column 6: subtract capacity from usage. 3 minus 2 gives 1, and the same holds for all three stretches."
+          },
+          {
+            "id": "ovf-1b",
+            "displayText": "Why is capacity 2? The strip is 3 units wide; half a unit is kept as spacing at each end, and the rest fits exactly two wires.",
+            "speechText": "Why is capacity 2? The strip is 3 units wide; half a unit is kept as spacing at each end, and the rest fits exactly two wires."
+          },
+          {
+            "id": "ovf-2",
+            "displayText": "Add them up: total overflow is 3. Look at two more numbers: the peak overflow is 1, and 3 tracks exceed capacity.",
+            "speechText": "Add them up: total overflow is 3. Look at two more numbers: the peak overflow is 1, and 3 tracks exceed capacity."
+          },
+          {
+            "id": "ovf-3",
+            "displayText": "These three are not repeats. The total says how crowded the layout is overall; the peak says where the worst single spot is; the count says how many places have a problem.",
+            "speechText": "These three are not repeats. The total says how crowded the layout is overall; the peak says where the worst single spot is; the count says how many places have a problem."
+          },
+          {
+            "id": "ovf-4",
+            "displayText": "If one track alone overflowed by 3, the total would still be 3, but the problem would sit at a single point, and you would fix it very differently.",
+            "speechText": "If one track alone overflowed by 3, the total would still be 3, but the problem would sit at a single point, and you would fix it very differently."
           }
         ]
       },
@@ -356,6 +582,33 @@
             "utterance": "ovf-4",
             "phrase": "扎在一个点上"
           }
+        ],
+        "en": [
+          {
+            "action": "cap",
+            "utterance": "ovf-1",
+            "phrase": "subtract capacity from usage"
+          },
+          {
+            "action": "why",
+            "utterance": "ovf-1b",
+            "phrase": "Why is capacity 2"
+          },
+          {
+            "action": "three",
+            "utterance": "ovf-2",
+            "phrase": "total overflow is 3"
+          },
+          {
+            "action": "meaning",
+            "utterance": "ovf-3",
+            "phrase": "not repeats"
+          },
+          {
+            "action": "peak",
+            "utterance": "ovf-4",
+            "phrase": "single point"
+          }
         ]
       },
       "params": {
@@ -366,7 +619,8 @@
       "key": "scale",
       "chapter": 5,
       "title": {
-        "zh": "容量是算出来的"
+        "zh": "容量是算出来的",
+        "en": "Capacity is computed"
       },
       "view": "scale",
       "utterances": {
@@ -411,6 +665,48 @@
             "speechText": "所以每层的容量要分开算，usage 也要分层看。",
             "displayText": "所以每层的容量要分开算，usage 也要分层看。"
           }
+        ],
+        "en": [
+          {
+            "id": "scl-1",
+            "displayText": "Capacity is not a given number. It is computed.",
+            "speechText": "Capacity is not a given number. It is computed."
+          },
+          {
+            "id": "scl-2",
+            "displayText": "How many wires fit side by side on one edge depends on just three quantities: edge length, wire width, and minimum spacing.",
+            "speechText": "How many wires fit side by side on one edge depends on just three quantities: edge length, wire width, and minimum spacing."
+          },
+          {
+            "id": "scl-3",
+            "displayText": "Capacity is edge length plus spacing, divided by wire width plus spacing, rounded down. The extra spacing on top leaves half a gap at each end.",
+            "speechText": "Capacity is edge length plus spacing, divided by wire width plus spacing, rounded down. The extra spacing on top leaves half a gap at each end."
+          },
+          {
+            "id": "scl-4",
+            "displayText": "Plug in the numbers: an edge 30 micrometres long, wire width 20 nanometres, spacing 20 nanometres. That gives just over seven hundred tracks.",
+            "speechText": "Plug in the numbers: an edge 30 micrometres long, wire width 20 nanometres, spacing 20 nanometres. That gives just over seven hundred tracks."
+          },
+          {
+            "id": "scl-5",
+            "displayText": "Real layouts do not cut edges that large. A GCell is usually sized to hold exactly ten or twenty tracks, easy to remember and easy to count.",
+            "speechText": "Real layouts do not cut edges that large. A GCell is usually sized to hold exactly ten or twenty tracks, easy to remember and easy to count."
+          },
+          {
+            "id": "scl-6",
+            "displayText": "Our course uses 3 units and capacity 2: the smallest version of the same sum.",
+            "speechText": "Our course uses 3 units and capacity 2: the smallest version of the same sum."
+          },
+          {
+            "id": "scl-7",
+            "displayText": "Layers differ too. An upper layer has wider wires and wider spacing, so its capacity halves, but its resistance is lower and it runs faster.",
+            "speechText": "Layers differ too. An upper layer has wider wires and wider spacing, so its capacity halves, but its resistance is lower and it runs faster."
+          },
+          {
+            "id": "scl-8",
+            "displayText": "So capacity is worked out per layer, and usage is read per layer as well.",
+            "speechText": "So capacity is worked out per layer, and usage is read per layer as well."
+          }
         ]
       },
       "cues": {
@@ -445,6 +741,38 @@
             "utterance": "scl-7",
             "phrase": "容量小一半"
           }
+        ],
+        "en": [
+          {
+            "action": "formula",
+            "utterance": "scl-2",
+            "phrase": "just three quantities"
+          },
+          {
+            "action": "plug",
+            "utterance": "scl-3",
+            "phrase": "rounded down"
+          },
+          {
+            "action": "real",
+            "utterance": "scl-4",
+            "phrase": "seven hundred"
+          },
+          {
+            "action": "grid",
+            "utterance": "scl-5",
+            "phrase": "ten or twenty tracks"
+          },
+          {
+            "action": "same",
+            "utterance": "scl-6",
+            "phrase": "smallest version"
+          },
+          {
+            "action": "layer",
+            "utterance": "scl-7",
+            "phrase": "capacity halves"
+          }
         ]
       },
       "params": {
@@ -455,7 +783,8 @@
       "key": "shift",
       "chapter": 6,
       "title": {
-        "zh": "错开一列，溢出归零"
+        "zh": "错开一列，溢出归零",
+        "en": "Shift one column, overflow clears"
       },
       "view": "shift",
       "utterances": {
@@ -479,6 +808,28 @@
             "id": "sft-4",
             "displayText": "这就是会看 usage 的搜索在做的事：不是少走线，是把线错开。",
             "speechText": "这就是会看 usage 的搜索在做的事：不是少走线，是把线错开。"
+          }
+        ],
+        "en": [
+          {
+            "id": "sft-1",
+            "displayText": "Same three nets, endpoints untouched. Only the net from C to D moves: from column 6 to column 5.",
+            "speechText": "Same three nets, endpoints untouched. Only the net from C to D moves: from column 6 to column 5."
+          },
+          {
+            "id": "sft-2",
+            "displayText": "All it does is move a short horizontal piece from row 5 to row 1. Its total length is unchanged. But column 6 now carries one wire fewer.",
+            "speechText": "All it does is move a short horizontal piece from row 5 to row 1. Its total length is unchanged. But column 6 now carries one wire fewer."
+          },
+          {
+            "id": "sft-3",
+            "displayText": "Look at usage again: column 6 peaks at 2, exactly full, no overflow. Total overflow drops to zero.",
+            "speechText": "Look at usage again: column 6 peaks at 2, exactly full, no overflow. Total overflow drops to zero."
+          },
+          {
+            "id": "sft-4",
+            "displayText": "That is what a usage-aware search does: it does not drop wires, it spreads them out.",
+            "speechText": "That is what a usage-aware search does: it does not drop wires, it spreads them out."
           }
         ]
       },
@@ -504,6 +855,28 @@
             "utterance": "sft-4",
             "phrase": "把线错开"
           }
+        ],
+        "en": [
+          {
+            "action": "move",
+            "utterance": "sft-1",
+            "phrase": "from column 6 to column 5"
+          },
+          {
+            "action": "extra",
+            "utterance": "sft-2",
+            "phrase": "total length is unchanged"
+          },
+          {
+            "action": "zero",
+            "utterance": "sft-3",
+            "phrase": "Total overflow drops to zero"
+          },
+          {
+            "action": "lesson",
+            "utterance": "sft-4",
+            "phrase": "spreads them out"
+          }
         ]
       },
       "params": {
@@ -514,7 +887,8 @@
       "key": "search",
       "chapter": 7,
       "title": {
-        "zh": "布线器怎么自动压到 0"
+        "zh": "布线器怎么自动压到 0",
+        "en": "How the router drives it to zero"
       },
       "view": "search",
       "utterances": {
@@ -559,6 +933,48 @@
             "speechText": "这也是为什么总溢出要当主代价：它给每一轮一个能下降的方向。",
             "displayText": "这也是为什么总溢出要当主代价：它给每一轮一个能下降的方向。"
           }
+        ],
+        "en": [
+          {
+            "id": "sea-1",
+            "displayText": "That last step was done by hand. Facing millions of nets, how does a real router drive this number to zero?",
+            "speechText": "That last step was done by hand. Facing millions of nets, how does a real router drive this number to zero?"
+          },
+          {
+            "id": "sea-2",
+            "displayText": "It does not try to get everything right in one pass. It routes a first version, and lets overflow appear.",
+            "speechText": "It does not try to get everything right in one pass. It routes a first version, and lets overflow appear."
+          },
+          {
+            "id": "sea-3",
+            "displayText": "Then it rips up the most crowded nets and routes them again. This step is called rip-up and reroute.",
+            "speechText": "Then it rips up the most crowded nets and routes them again. This step is called rip-up and reroute."
+          },
+          {
+            "id": "sea-4",
+            "displayText": "When a net is rerouted, each edge is judged not only by capacity, but by cost.",
+            "speechText": "When a net is rerouted, each edge is judged not only by capacity, but by cost."
+          },
+          {
+            "id": "sea-5",
+            "displayText": "Cost is base cost plus history cost, multiplied by present congestion. History accumulates every round, so edges that keep clogging get more and more expensive.",
+            "speechText": "Cost is base cost plus history cost, multiplied by present congestion. History accumulates every round, so edges that keep clogging get more and more expensive."
+          },
+          {
+            "id": "sea-6",
+            "displayText": "So nobody has to move wires by hand. They spread out on their own.",
+            "speechText": "So nobody has to move wires by hand. They spread out on their own."
+          },
+          {
+            "id": "sea-7",
+            "displayText": "And one round is rarely enough. With four nets, the first round takes total overflow from 3 down to 1, and the second round brings it to zero.",
+            "speechText": "And one round is rarely enough. With four nets, the first round takes total overflow from 3 down to 1, and the second round brings it to zero."
+          },
+          {
+            "id": "sea-8",
+            "displayText": "That is also why total overflow is the main cost: it gives every round a direction to go down.",
+            "speechText": "That is also why total overflow is the main cost: it gives every round a direction to go down."
+          }
         ]
       },
       "cues": {
@@ -593,6 +1009,38 @@
             "utterance": "sea-7",
             "phrase": "第二轮才归零"
           }
+        ],
+        "en": [
+          {
+            "action": "iter1",
+            "utterance": "sea-2",
+            "phrase": "first version"
+          },
+          {
+            "action": "rip",
+            "utterance": "sea-3",
+            "phrase": "rip-up and reroute"
+          },
+          {
+            "action": "cost",
+            "utterance": "sea-4",
+            "phrase": "not only by capacity"
+          },
+          {
+            "action": "hist",
+            "utterance": "sea-5",
+            "phrase": "more and more expensive"
+          },
+          {
+            "action": "run",
+            "utterance": "sea-7",
+            "phrase": "four nets"
+          },
+          {
+            "action": "curve",
+            "utterance": "sea-7",
+            "phrase": "second round"
+          }
         ]
       },
       "params": {
@@ -603,7 +1051,8 @@
       "key": "handoff",
       "chapter": 8,
       "title": {
-        "zh": "拐点列由你定"
+        "zh": "拐点列由你定",
+        "en": "The bend column is yours"
       },
       "view": "handoff",
       "utterances": {
@@ -623,6 +1072,23 @@
             "displayText": "先看看现在堵在哪几段，再想该动哪一条。",
             "speechText": "先看看现在堵在哪几段，再想该动哪一条。"
           }
+        ],
+        "en": [
+          {
+            "id": "hnd-1",
+            "displayText": "New terminals, same 12 by 8 grid. Three nets, endpoints fixed. Which column they bend in is up to you.",
+            "speechText": "New terminals, same 12 by 8 grid. Three nets, endpoints fixed. Which column they bend in is up to you."
+          },
+          {
+            "id": "hnd-2",
+            "displayText": "The lab below has no sliders: drag the three vertical lines, and the bend moves with them. There is one goal: total overflow to zero.",
+            "speechText": "The lab below has no sliders: drag the three vertical lines, and the bend moves with them. There is one goal: total overflow to zero."
+          },
+          {
+            "id": "hnd-3",
+            "displayText": "First look at which stretches are crowded, then decide which net to move.",
+            "speechText": "First look at which stretches are crowded, then decide which net to move."
+          }
         ]
       },
       "cues": {
@@ -641,6 +1107,23 @@
             "action": "look",
             "utterance": "hnd-3",
             "phrase": "该动哪一条"
+          }
+        ],
+        "en": [
+          {
+            "action": "newgrid",
+            "utterance": "hnd-1",
+            "phrase": "up to you"
+          },
+          {
+            "action": "drag",
+            "utterance": "hnd-2",
+            "phrase": "drag the three vertical lines"
+          },
+          {
+            "action": "look",
+            "utterance": "hnd-3",
+            "phrase": "which net to move"
           }
         ]
       },

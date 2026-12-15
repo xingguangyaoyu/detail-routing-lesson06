@@ -180,7 +180,10 @@ def build(spec: dict, langs: list[str], ui: dict):
             for u in utts:
                 lo, hi = offset, offset + len(clean(u["speechText"]))
                 start, end = span_of(stream, words, lo, hi)
-                captions.append({"start": start, "end": end, "text": u["displayText"],
+                # Caption text is what the voice actually says (speechText), so the
+                # subtitle never drifts from the narration. displayText is kept for
+                # display variants only.
+                captions.append({"start": start, "end": end, "text": u["speechText"],
                                  "sourceKey": scene["key"], "utteranceId": u["id"]})
                 utt_out.append({"id": u["id"], "start": start, "end": end})
                 offset = hi
